@@ -172,7 +172,7 @@ function renderDailyOverdueList(){const box=$('dailyOverdueList');if(!box)return
 function showOverdueStartupNotice(){const overdue=getVisibleOverdueLoans();if(!overdue.length)return;const lines=overdue.map(l=>{const b=bookById(l.bookId),p=personById(l.personId);return (p?.name||'Öğrenci')+' — '+(b?.title||'Kitap')+' (son teslim: '+l.dueAt+')'});alert('⏰ İADE SÜRESİ GEÇEN KİTAPLAR: '+overdue.length+' adet\\n\\n'+lines.join('\\n')+'\\n\\nGünlük gecikme listesi ana sayfada yer alıyor.');}
 function renderActiveLoans(){const arr=data.loans.filter(l=>{const b=bookById(l.bookId);return b&&visibleBooks().includes(b)&&!l.returnedAt}).sort((a,b)=>a.dueAt.localeCompare(b.dueAt));$('activeLoans').innerHTML=arr.length?arr.map(l=>{const b=bookById(l.bookId),p=personById(l.personId),s=statusForLoan(l);return `<div class="item"><div class="bookrow">${coverHTML(b,'cover mini')}<div><div class="title">${esc(b.title)}</div><div class="meta">${esc(p?.name||'')} · ${esc(b.branch)} · Son teslim: ${l.dueAt}</div><div class="${s==='overdue'?'overdue':''}">${statusText(l)}</div></div></div><button class="success" onclick="returnBook('${l.id}')">GERİ AL</button></div>`}).join(''):`<div class="small" style="padding:12px 0">Şu anda öğrencilerde kitap yok.</div>`}
 let pendingStudentExcelRows=[];\nlet pendingStudentExcelReport=null;
-function normalizeExcelHeader(v){return String(v??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim()}
+function normalizeExcelHeader(v){return String(v??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim()}
 function resetStudentExcelPreview(){
  pendingStudentExcelRows=[];pendingStudentExcelReport=null;
  const btn=$('studentExcelImportBtn'),preview=$('studentExcelPreview'),status=$('studentExcelStatus');
@@ -196,7 +196,7 @@ async function prepareStudentExcel(){
  if(mode!=='admin'){status.textContent='Excel aktarımı yalnızca yönetici hesabına açıktır.';return}
  if(!file||!classId){status.textContent='Önce Excel dosyasını ve şubeyi seçin.';return}
  if(file.size>10*1024*1024){status.textContent='Dosya 10 MB sınırını aşıyor. Daha küçük bir Excel dosyası seçin.';return}
- if(!/\\.(xlsx|xls|csv)$/i.test(file.name)){status.textContent='Yalnızca .xlsx, .xls veya .csv dosyaları kabul edilir.';return}
+ if(!/\.(xlsx|xls|csv)$/i.test(file.name)){status.textContent='Yalnızca .xlsx, .xls veya .csv dosyaları kabul edilir.';return}
  if(!window.XLSX){status.textContent='Excel okuma kütüphanesi yüklenemedi. Sayfayı yenileyip tekrar deneyin.';return}
  status.textContent='Dosya okunuyor ve mevcut kayıtlarla karşılaştırılıyor...';
  const reader=new FileReader();
@@ -226,8 +226,8 @@ async function prepareStudentExcel(){
     const row=rows[r],name=String(row[nameCol]??'').trim(),rawNo=String(row[numberCol]??'').trim();
     if(!name&&!rawNo)continue;
     totalRows++;
-    const numberText=rawNo.replace(/\\.0$/,'').replace(/\\s/g,'');
-    if(!name||!/^\\d+$/.test(numberText)||!Number.isSafeInteger(Number(numberText))||Number(numberText)<1||Number(numberText)>2147483647){
+    const numberText=rawNo.replace(/\.0$/,'').replace(/\s/g,'');
+    if(!name||!/^\d+$/.test(numberText)||!Number.isSafeInteger(Number(numberText))||Number(numberText)<1||Number(numberText)>2147483647){
      invalidRows.push({row:r+1,reason:!name?'Ad soyad eksik':'Öğrenci numarası 1–2147483647 aralığında tam sayı olmalı',name,number:rawNo});continue;
     }
     if(existing.has(numberText)||seen.has(numberText)){
