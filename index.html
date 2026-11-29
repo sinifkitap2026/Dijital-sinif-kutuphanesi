@@ -276,7 +276,8 @@ async function importStudentExcel(){
     for(const item of toInsert){
      const {error:rowError}=await sbClient.from('students').insert(item);
      if(!rowError)insertedCount++;
-     else if(rowError.code!=='23505')failedRows.push({name:item.name,number:item.student_number,error:rowError.message});
+     else if(rowError.code==='23505')raceSkipped++;
+     else failedRows.push({name:item.name,number:item.student_number,error:rowError.message});
     }
    }else throw error;
   }
