@@ -331,14 +331,14 @@ async function editStudent(id){
  const name=nameInput.trim();if(!name){alert('Ad soyad boş bırakılamaz.');return}
  const numberInput=prompt('Öğrenci numarası:',String(p.number??''));if(numberInput===null)return;
  const numberText=numberInput.trim();
- if(!/^\\d+$/.test(numberText)||!Number.isSafeInteger(Number(numberText))||Number(numberText)<1||Number(numberText)>2147483647){alert('Öğrenci numarası 1–2147483647 aralığında tam sayı olmalıdır.');return}
+ if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(Number(numberText))||Number(numberText)<1||Number(numberText)>2147483647){alert('Öğrenci numarası 1–2147483647 aralığında tam sayı olmalıdır.');return}
  const classes=dbClasses.filter(c=>BRANCHES[c.name]);
  if(!classes.length){alert('Aktif şubeler yüklenemedi.');return}
  const currentIndex=classes.findIndex(c=>c.name===p.group);
- const choices=classes.map((c,i)=>(i+1)+'. '+c.name+(c.teacher_name?' – '+c.teacher_name:'')).join('\\n');
- const selected=prompt('Öğrencinin kayıtlı olacağı şubeyi seçin:\\n'+choices+'\\n\\nŞube numarası:',String(currentIndex>=0?currentIndex+1:1));
+ const choices=classes.map((c,i)=>(i+1)+'. '+c.name+(c.teacher_name?' – '+c.teacher_name:'')).join('\n');
+ const selected=prompt('Öğrencinin kayıtlı olacağı şubeyi seçin:\n'+choices+'\n\nŞube numarası:',String(currentIndex>=0?currentIndex+1:1));
  if(selected===null)return;
- if(!/^\\d+$/.test(selected.trim())||Number(selected)<1||Number(selected)>classes.length){alert('Geçerli bir şube numarası girilmedi.');return}
+ if(!/^\d+$/.test(selected.trim())||Number(selected)<1||Number(selected)>classes.length){alert('Geçerli bir şube numarası girilmedi.');return}
  const targetClass=classes[Number(selected)-1],targetClassId=Number(targetClass.id),studentNumber=Number(numberText);
  if(targetClass.name!==p.group&&!confirm(p.name+' öğrencisi '+p.group+' şubesinden '+targetClass.name+' şubesine taşınacak. Öğrencinin geçmiş ödünç/iade kayıtları korunacak. Devam edilsin mi?'))return;
  try{
