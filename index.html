@@ -92,10 +92,11 @@ async function sendPasswordReset(){
  $('authStatus').textContent=error?'Bağlantı gönderilemedi: '+error.message:'Uygunsa bu e-posta adresine şifre sıfırlama bağlantısı gönderildi. E-posta kutunuzu ve gereksiz klasörünü kontrol edin.';
 }
 if(recoveryMode){$('authStatus').textContent='Şifre sıfırlama bağlantısı doğrulanıyor...';}
+let passwordRecoveryDetected=false;
 sbClient.auth.onAuthStateChange((event,session)=>{
- if(event==='PASSWORD_RECOVERY'&&session){showRecoveryForm();return;}
+ if(event==='PASSWORD_RECOVERY'&&session){passwordRecoveryDetected=true;showRecoveryForm();return;}
  if((event==='INITIAL_SESSION'||event==='SIGNED_IN')&&session?.user){
-  if(recoveryMode){showRecoveryForm();return;}
+  if(recoveryMode||passwordRecoveryDetected){showRecoveryForm();return;}
   queueMicrotask(()=>{if(!profileLoadInProgress){profileLoadInProgress=true;applyProfile(session.user).finally(()=>{profileLoadInProgress=false})}});
  }
 });
@@ -702,6 +703,6 @@ $('cropStage').addEventListener('pointerdown',e=>{if(e.target.id!=='cropImage')r
 $('cropStage').addEventListener('pointermove',e=>{if(!cropState.drag)return;cropState.x=e.clientX-cropState.startX;cropState.y=e.clientY-cropState.startY;updateCrop()});$('cropStage').addEventListener('pointerup',()=>cropState.drag=false);$('cropStage').addEventListener('pointercancel',()=>cropState.drag=false);
 // Add automatic-cover action dynamically to cover manager
 const oldOpenCoverManager=openCoverManager;openCoverManager=function(id){oldOpenCoverManager(id);const box=$('coverPreviewArea');if(box&&!box.querySelector('.autoCoverBtn'))box.insertAdjacentHTML('beforeend',`<button class="primary full autoCoverBtn" onclick="autoCover('${id}')">🌐 ISBN/BARKOD İLE OTOMATİK KAPAK ARA</button>`)};
-(async function init(){ $('nav').style.display='none'; const {data:{session}}=await sbClient.auth.getSession(); if(session){ try{await applyProfile(session.user)}catch(e){$('authStatus').textContent='Veri yüklenemedi: '+e.message} } })();
+(async function init(){ $('nav').style.display='none'; const {data:{session}}=await sbClient.auth.getSession(); if(session){ if(recoveryMode||passwordRecoveryDetected){showRecoveryForm();return;} try{await applyProfile(session.user)}catch(e){$('authStatus').textContent='Veri yüklenemedi: '+e.message} } })();
 </script>
 </body></html>
