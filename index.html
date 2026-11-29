@@ -319,11 +319,39 @@ function renderPeople(){
   counters[p.group]=(counters[p.group]||0)+1;
   const active=activeLoansForPerson(p.id);
   const rowNo=mode==='admin'?counters[p.group]:counters[currentBranch];
-  return '<div class="item"><div style="display:flex;gap:10px;align-items:center"><span class="badge" style="min-width:30px;text-align:center">'+rowNo+'</span><div><div class="title">'+esc(p.name)+(p.isActive===false?' <span class="badge">Pasif</span>':'')+'</div><div class="meta">No: '+esc(p.number)+' · Üzerinde: '+active.length+'</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge">'+esc(p.group)+'</span>'+(mode==='admin'?'<button class="'+(p.isActive===false?'success':'light')+'" onclick="toggleStudent(\''+p.id+'\','+(p.isActive===false?'true':'false')+')">'+(p.isActive===false?'ETKİNLEŞTİR':'PASİFE AL')+'</button>':'')+'</div></div>';
+  return '<div class="item"><div style="display:flex;gap:10px;align-items:center"><span class="badge" style="min-width:30px;text-align:center">'+rowNo+'</span><div><div class="title">'+esc(p.name)+(p.isActive===false?' <span class="badge">Pasif</span>':'')+'</div><div class="meta">No: '+esc(p.number)+' · Üzerinde: '+active.length+'</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge">'+esc(p.group)+'</span>'+(mode==='admin'?'<button class="light" onclick="editStudent(\''+p.id+'\')">DÜZENLE / ŞUBE</button><button class="'+(p.isActive===false?'success':'light')+'" onclick="toggleStudent(\''+p.id+'\','+(p.isActive===false?'true':'false')+')">'+(p.isActive===false?'ETKİNLEŞTİR':'PASİFE AL')+'</button>':'')+'</div></div>';
  }).join('')||'<div class="small">Gösterilecek öğrenci bulunamadı.</div>';
 }
 async function addStudent(){if(mode!=='admin'){alert('Öğrenci ekleme yalnızca yönetici hesabına açıktır.');return}const name=$('newStudentName').value.trim(),number=$('newStudentNumber').value.trim(),classId=$('newStudentClass').value;if(!name||!number||!classId){$('studentAdminStatus').textContent='Ad soyad, öğrenci numarası ve şube zorunludur.';return}if(!/^[0-9]+$/.test(number)){$('studentAdminStatus').textContent='Öğrenci numarası yalnızca rakamlardan oluşmalıdır.';return}try{const {error}=await sbClient.from('students').insert({name:name,student_number:Number(number),class_id:Number(classId)});if(error){if(error.code==='23505')throw new Error('Bu şubede aynı öğrenci numarası zaten kayıtlı.');throw error}$('newStudentName').value='';$('newStudentNumber').value='';$('studentAdminStatus').textContent='Öğrenci başarıyla eklendi.';await loadFromSupabase()}catch(e){$('studentAdminStatus').textContent='Kayıt yapılamadı: '+(e.message||e)}}
 async function toggleStudent(id,active){if(mode!=='admin'){alert('Bu işlem yalnızca yönetici hesabına açıktır.');return}const p=personById(id);if(!p)return;if(!confirm(active?'Öğrenci yeniden etkinleştirilsin mi?':'Öğrenci pasife alınsın mı?'))return;try{const {error}=await sbClient.from('students').update({is_active:active}).eq('id',Number(id));if(error)throw error;await loadFromSupabase()}catch(e){alert('Öğrenci durumu güncellenemedi: '+(e.message||e))}}
+async function editStudent(id){
+ if(mode!=='admin'){alert('Öğrenci düzenleme yalnızca yönetici hesabına açıktır.');return}
+ const p=personById(id);if(!p)return;
+ const nameInput=prompt('Öğrencinin adı soyadı:',p.name||'');if(nameInput===null)return;
+ const name=nameInput.trim();if(!name){alert('Ad soyad boş bırakılamaz.');return}
+ const numberInput=prompt('Öğrenci numarası:',String(p.number??''));if(numberInput===null)return;
+ const numberText=numberInput.trim();
+ if(!/^\\d+$/.test(numberText)||!Number.isSafeInteger(Number(numberText))||Number(numberText)<1||Number(numberText)>2147483647){alert('Öğrenci numarası 1–2147483647 aralığında tam sayı olmalıdır.');return}
+ const classes=dbClasses.filter(c=>BRANCHES[c.name]);
+ if(!classes.length){alert('Aktif şubeler yüklenemedi.');return}
+ const currentIndex=classes.findIndex(c=>c.name===p.group);
+ const choices=classes.map((c,i)=>(i+1)+'. '+c.name+(c.teacher_name?' – '+c.teacher_name:'')).join('\\n');
+ const selected=prompt('Öğrencinin kayıtlı olacağı şubeyi seçin:\\n'+choices+'\\n\\nŞube numarası:',String(currentIndex>=0?currentIndex+1:1));
+ if(selected===null)return;
+ if(!/^\\d+$/.test(selected.trim())||Number(selected)<1||Number(selected)>classes.length){alert('Geçerli bir şube numarası girilmedi.');return}
+ const targetClass=classes[Number(selected)-1],targetClassId=Number(targetClass.id),studentNumber=Number(numberText);
+ if(targetClass.name!==p.group&&!confirm(p.name+' öğrencisi '+p.group+' şubesinden '+targetClass.name+' şubesine taşınacak. Öğrencinin geçmiş ödünç/iade kayıtları korunacak. Devam edilsin mi?'))return;
+ try{
+  const {data:rows,error:checkError}=await sbClient.from('students').select('id,student_number').eq('class_id',targetClassId);
+  if(checkError)throw checkError;
+  const duplicate=(rows||[]).some(x=>Number(x.id)!==Number(id)&&Number(x.student_number)===studentNumber);
+  if(duplicate){alert('Bu şubede aynı öğrenci numarası zaten kayıtlı.');return}
+  const {error}=await sbClient.from('students').update({name,student_number:studentNumber,class_id:targetClassId}).eq('id',Number(id));
+  if(error)throw error;
+  alert('Öğrenci bilgileri güncellendi. Geçmiş ödünç/iade kayıtları korundu.');
+  await loadFromSupabase();
+ }catch(e){alert('Öğrenci güncellenemedi: '+(e.message||e))}
+}
 function renderBooks(){const q=($('bookSearch')?.value||'').toLocaleLowerCase('tr-TR');const arr=visibleBooks().filter(b=>(b.title+' '+b.isbn).toLocaleLowerCase('tr-TR').includes(q));$('bookList').innerHTML=arr.map(b=>{const l=activeLoanForBook(b.id);return `<div class="item"><div class="bookrow">${coverHTML(b)}<div><div class="title">${b.no}. ${esc(b.title)}</div><div class="meta">${esc(b.branch)} · ${b.isbn?'ISBN: '+esc(b.isbn):'⚠️ ISBN tanımlı değil'} · ${l?'Ödünçte':'Müsait'}</div></div></div><button class="light" onclick="openCoverManager('${b.id}')">🖼️ Kapak</button></div>`}).join('')}
 function renderLoans(){const arr=data.loans.filter(l=>{const b=bookById(l.bookId);return b&&visibleBooks().includes(b)}).sort((a,b)=>b.borrowedAt.localeCompare(a.borrowedAt));$('loanList').innerHTML=arr.length?arr.map(l=>{const b=bookById(l.bookId),p=personById(l.personId),s=statusForLoan(l);return `<div class="item"><div class="bookrow">${coverHTML(b,'cover mini')}<div><div class="title">${esc(b.title)}</div><div class="meta">${esc(p?.name)} · ${l.borrowedAt} → ${l.returnedAt||('son: '+l.dueAt)}</div><div class="${s==='overdue'?'overdue':s==='late'?'late':s==='returned'?'ok':''}">${statusText(l)}</div></div></div>${!l.returnedAt?`<button class="success" onclick="returnBook('${l.id}')">GERİ AL</button>`:''}</div>`}).join(''):`<div class="small">Henüz ödünç/iade kaydı yok.</div>`}
 
