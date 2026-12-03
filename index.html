@@ -810,7 +810,7 @@ function exportMonthlyCSV(){
   const overdue=active.filter(l=>String(l.dueAt)<today());
   if(issued.length||returned.length)rows.push([month,p.group,p.number,p.name,issued.length,returned.length,active.length,overdue.length]);
  });
- const csv='\\uFEFF'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\\r\\n');
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(';')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download=`Atlas_Aylik_Odunc_Raporu_${month}_${branch.replace('/','-')}.csv`;
  a.click();URL.revokeObjectURL(a.href);
