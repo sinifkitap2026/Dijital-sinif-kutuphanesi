@@ -130,7 +130,7 @@ function setupTeacherAdminPanel(){
  const classes=dbClasses.filter(x=>['3/A','3/B','3/C','TEST 3/D'].includes(x.name));
  sel.innerHTML=classes.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'')+'</option>').join('');
 }
-async async function setNurdanTeacherCredentials(){
+async function setNurdanTeacherCredentials(){
  if(mode!=='admin'){ $('testTeacherStatus').textContent='Bu işlem yalnızca yöneticiye açıktır.';return; }
  if(!confirm('Nurdan Altınok’un mevcut 3/A hesabına nurdanaltinok kullanıcı adı ve yeni bir geçici şifre tanımlansın mı?'))return;
  $('testTeacherStatus').textContent='Hesap güncelleniyor...';
