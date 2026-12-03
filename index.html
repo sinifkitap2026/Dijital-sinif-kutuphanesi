@@ -216,7 +216,8 @@ function setupStudentExcelPanel(){
  else if(currentBranch!=='TÜMÜ'){const cls=dbClasses.find(x=>x.name===currentBranch);if(cls)sel.value=String(cls.id);}
 }
 async function prepareStudentExcel(){
- const readToken=++studentExcelReadToken;\n const file=$('studentExcelFile')?.files?.[0],classId=Number($('excelStudentClass')?.value);
+ const readToken=++studentExcelReadToken;
+ const file=$('studentExcelFile')?.files?.[0],classId=Number($('excelStudentClass')?.value);
  const status=$('studentExcelStatus'),preview=$('studentExcelPreview'),btn=$('studentExcelImportBtn');
  pendingStudentExcelRows=[];pendingStudentExcelReport=null;btn.classList.add('hidden');btn.disabled=false;preview.textContent='';
  if(mode!=='admin'){status.textContent='Excel aktarımı yalnızca yönetici hesabına açıktır.';return}
@@ -245,7 +246,8 @@ async function prepareStudentExcel(){
    if(!cls)throw new Error('Seçilen şube bulunamadı. Sayfayı yenileyip tekrar deneyin.');
    const {data:existingRows,error:existingError}=await sbClient.from('students').select('student_number').eq('class_id',classId);
    if(existingError)throw new Error('Mevcut öğrenci kayıtları doğrulanamadı: '+existingError.message);
-   if(readToken!==studentExcelReadToken||file!==$('studentExcelFile')?.files?.[0]||classId!==Number($('excelStudentClass')?.value))return;\n   const existing=new Set((existingRows||[]).map(x=>String(x.student_number)));
+   if(readToken!==studentExcelReadToken||file!==$('studentExcelFile')?.files?.[0]||classId!==Number($('excelStudentClass')?.value))return;
+   const existing=new Set((existingRows||[]).map(x=>String(x.student_number)));
    const seen=new Set(),invalidRows=[],duplicateRows=[];
    let totalRows=0;
    for(let r=headerRow+1;r<rows.length;r++){
