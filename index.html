@@ -197,7 +197,9 @@ function downloadStudentExcelTemplate(){
  XLSX.writeFile(wb,'Ogrenci_Aktarim_Sablonu.xlsx');
 }
 function normalizeExcelHeader(v){return String(v??'').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim()}
+let studentExcelReadToken=0;
 function resetStudentExcelPreview(){
+ studentExcelReadToken++;
  pendingStudentExcelRows=[];pendingStudentExcelReport=null;
  const btn=$('studentExcelImportBtn'),preview=$('studentExcelPreview'),status=$('studentExcelStatus');
  if(btn){btn.classList.add('hidden');btn.disabled=false}
@@ -214,7 +216,7 @@ function setupStudentExcelPanel(){
  else if(currentBranch!=='TÜMÜ'){const cls=dbClasses.find(x=>x.name===currentBranch);if(cls)sel.value=String(cls.id);}
 }
 async function prepareStudentExcel(){
- const file=$('studentExcelFile')?.files?.[0],classId=Number($('excelStudentClass')?.value);
+ const readToken=++studentExcelReadToken;\n const file=$('studentExcelFile')?.files?.[0],classId=Number($('excelStudentClass')?.value);
  const status=$('studentExcelStatus'),preview=$('studentExcelPreview'),btn=$('studentExcelImportBtn');
  pendingStudentExcelRows=[];pendingStudentExcelReport=null;btn.classList.add('hidden');btn.disabled=false;preview.textContent='';
  if(mode!=='admin'){status.textContent='Excel aktarımı yalnızca yönetici hesabına açıktır.';return}
@@ -243,14 +245,14 @@ async function prepareStudentExcel(){
    if(!cls)throw new Error('Seçilen şube bulunamadı. Sayfayı yenileyip tekrar deneyin.');
    const {data:existingRows,error:existingError}=await sbClient.from('students').select('student_number').eq('class_id',classId);
    if(existingError)throw new Error('Mevcut öğrenci kayıtları doğrulanamadı: '+existingError.message);
-   const existing=new Set((existingRows||[]).map(x=>String(x.student_number)));
+   if(readToken!==studentExcelReadToken||file!==$('studentExcelFile')?.files?.[0]||classId!==Number($('excelStudentClass')?.value))return;\n   const existing=new Set((existingRows||[]).map(x=>String(x.student_number)));
    const seen=new Set(),invalidRows=[],duplicateRows=[];
    let totalRows=0;
    for(let r=headerRow+1;r<rows.length;r++){
     const row=rows[r],name=String(row[nameCol]??'').trim(),rawNo=String(row[numberCol]??'').trim();
     if(!name&&!rawNo)continue;
     totalRows++;
-    const numberText=rawNo.replace(/\.0$/,'').replace(/\s/g,'');
+    const numberText=rawNo.replace(/\.0$/,'');
     if(!name||!/^\d+$/.test(numberText)||!Number.isSafeInteger(Number(numberText))||Number(numberText)<1||Number(numberText)>2147483647){
      invalidRows.push({row:r+1,reason:!name?'Ad soyad eksik':'Öğrenci numarası 1–2147483647 aralığında tam sayı olmalı',name,number:rawNo});continue;
     }
@@ -267,9 +269,9 @@ async function prepareStudentExcel(){
    preview.innerHTML='<div class="notice"><b>'+esc(cls.name)+'</b> · '+esc(file.name)+'<hr><b>Dosyadaki öğrenci satırı:</b> '+totalRows+'<br><b>Yeni eklenecek:</b> '+pendingStudentExcelRows.length+'<br><b>Atlanacak tekrar:</b> '+duplicateRows.length+'<br><b>Hatalı/eksik:</b> '+invalidRows.length+'<br><br><b>Yeni kayıtların ilk örnekleri</b><ul style="margin:5px 0 5px 20px">'+(examples||'<li>Yeni kayıt yok.</li>')+'</ul>'+(issues.length?'<b>Kontrol edilmesi gereken satırlar</b><ul style="margin:5px 0 0 20px">'+issues.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<span class="ok">Hatalı veya yinelenen satır bulunmadı.</span>')+'</div><div class="small" style="margin-top:6px">Not: Öğrenci numarası veritabanında tam sayı olarak tutulur; baştaki sıfırlar korunmaz. Yalnızca ilk çalışma sayfası okunur.</div>';
    if(pendingStudentExcelRows.length)btn.classList.remove('hidden');
    status.textContent=pendingStudentExcelRows.length?'Önizleme hazır. Kaydetmeden önce şube ve sayıları kontrol edin.':'Kaydedilecek yeni öğrenci yok. Hatalı veya yinelenen satırları düzeltip yeniden deneyin.';
-  }catch(err){status.textContent='Excel okunamadı: '+(err.message||err);pendingStudentExcelRows=[];pendingStudentExcelReport=null;btn.classList.add('hidden')}
+  }catch(err){if(readToken!==studentExcelReadToken)return;status.textContent='Excel okunamadı: '+(err.message||err);pendingStudentExcelRows=[];pendingStudentExcelReport=null;btn.classList.add('hidden')}
  };
- reader.onerror=()=>status.textContent='Dosya okunamadı.';
+ reader.onerror=()=>{if(readToken===studentExcelReadToken)status.textContent='Dosya okunamadı.'};
  reader.readAsArrayBuffer(file);
 }
 async function importStudentExcel(){
