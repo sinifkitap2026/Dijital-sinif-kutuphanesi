@@ -75,6 +75,8 @@ function syncBranchRegistry(classes){
  const next={};
  (classes||[]).forEach(c=>{next[c.name]={teacher:c.teacher_name||"Öğretmen atanmadı",isActive:c.is_active!==false,id:Number(c.id)}});
  if(Object.keys(next).length)BRANCHES=next;
+ const legacy=$('teacherBranch');
+ if(legacy){const names=Object.keys(BRANCHES).filter(n=>BRANCHES[n].isActive!==false);legacy.innerHTML=names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+' – '+esc(BRANCHES[n].teacher)+'</option>').join('');}
 }
 const PEOPLE={
 "3/A":[[245,"AHSEN ARSLANTÜRK"],[252,"MUSTAFA MUSAB KÖSE"],[265,"DURU ELÇİK"],[266,"ÖMER KAHYA"],[276,"KEMAL SİLAY"],[294,"AHSEN MİNA BULGURCU"],[300,"AYŞE BİLGE GÖRKEMLİ"],[305,"EBRAR ORUN"],[308,"ERTUĞRUL KÖPRÜ"],[321,"METEHAN NECİP YILDIZ"],[324,"MUAZ ALP PARLAK"],[336,"MUSTAFA ZENĞER"],[339,"NİSA SEVGİN"],[352,"SİBEL SERRA AYDIN"],[353,"SÜMEYYE KARATOPRAK"],[355,"TUĞRUL SELİM KÜÇÜK"],[356,"UTKU KILINÇ"],[374,"ZEYNEP MERCAN ÖCAL"],[386,"ALİ NUH AKYOL"],[390,"ÖMER BERK ORAL"],[560,"ELİF SENA DAĞ"]],
@@ -291,7 +293,7 @@ function setupStudentExcelPanel(){
  panel.classList.toggle('hidden',mode!=='admin');
  const sel=$('excelStudentClass');if(!sel)return;
  const old=sel.value;
- sel.innerHTML=dbClasses.filter(x=>['3/A','3/B','3/C','TEST 3/D'].includes(x.name)).map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'Test şubesi')+'</option>').join('');
+ sel.innerHTML=dbClasses.filter(x=>x.is_active!==false).map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'Test şubesi')+'</option>').join('');
  if([...sel.options].some(o=>o.value===old))sel.value=old;
  else if(currentBranch!=='TÜMÜ'){const cls=dbClasses.find(x=>x.name===currentBranch);if(cls)sel.value=String(cls.id);}
 }
@@ -829,7 +831,7 @@ function showBorrowWarning(){const pid=$('loanPersonSelect')?.value;if(!pid){$('
 async function confirmLend(){const select=$('loanPersonSelect'),option=select?.selectedOptions?.[0],pid=String(option?.value||''),due=$('loanDue')?.value;if(!currentBookId)return;if(!pid){alert('Lütfen önce bir öğrenci seçin.');select?.focus();return}if(!due){alert('Lütfen iade tarihini belirleyin.');return}const intendedName=option.dataset.name||option.textContent.trim(),intendedNumber=option.dataset.number||'';const selectedPerson=personById(pid);if(!selectedPerson||selectedPerson.name!==intendedName||String(selectedPerson.number)!==String(intendedNumber)){alert('Seçilen öğrenci bilgisi doğrulanamadı. Ödünç işlemi yapılmadı.');return}const active=activeLoansForPerson(pid);if(active.length&&!window.confirm('Bu öğrencinin üzerinde hâlen '+active.length+' kitap var. Yine de yeni kitabı vermek istiyor musunuz?'))return;const b=bookById(currentBookId);if(!b){alert('Kitap kaydı bulunamadı.');return}if(activeLoanForBook(b.id)){alert('Bu kitap zaten ödünçte.');return}const l={bookId:b.id,personId:pid,personName:intendedName,personNumber:intendedNumber,borrowedAt:today(),dueAt:due,returnedAt:null};try{await syncLoanToSupabase(l);await loadFromSupabase();const savedPerson=personById(pid);if(!savedPerson||savedPerson.name!==intendedName||String(savedPerson.number)!==String(intendedNumber)){alert('Ödünç kaydı oluşturuldu ancak öğrenci eşleşmesi doğrulanamadı. Ödünç listesini kontrol edin.');return}closeLoanModal();alert(`Kitap verildi ✅\n\n${b.title}\n→ ${intendedNumber} – ${intendedName}\nİade: ${due}`);currentBookId=null}catch(e){alert('Ödünç kaydı oluşturulamadı: '+e.message)}}function closeLoanModal(){document.getElementById('loanModal')?.remove();currentBookId=null}
 function showReturnCard(loan,p,b){let m=document.createElement('div');m.id='returnModal';m.className='modal show';m.innerHTML=`<div class="sheet"><h2>🔄 Kitabı Geri Al</h2><div class="cover-card">${coverHTML(b,'cover big')}<div><h3 style="margin:0">${esc(b.title)}</h3><div class="small">${esc(b.branch)} · ISBN: ${esc(b.isbn)}</div></div></div><hr><div class="notice"><b>Şu anda:</b> ${esc(p?.name||'')}<br>Ödünç tarihi: ${loan.borrowedAt}<br>Son teslim: ${loan.dueAt}<br>Durum: <b>${statusText(loan)}</b></div><button class="success full" onclick="returnBook('${loan.id}');document.getElementById('returnModal')?.remove()">KİTABI GERİ AL</button><button class="light full" onclick="document.getElementById('returnModal')?.remove()">KAPAT</button></div>`;document.body.appendChild(m)}
 async function returnBook(id){const l=data.loans.find(x=>x.id===id);if(!l)return;const b=bookById(l.bookId),p=personById(l.personId);if(confirm(`"${b?.title}" kitabını ${p?.name} kişisinden geri alayım mı?`)){try{l.returnedAt=today();await syncReturnToSupabase(l);await loadFromSupabase()}catch(e){alert('İade kaydı güncellenemedi: '+e.message)}}}
-function setupReportBranch(){const s=$('reportBranch');if(!s)return;const old=s.value;let opts=mode==='admin'?['TÜMÜ','3/A','3/B','3/C']:[currentBranch];s.innerHTML=opts.map(g=>`<option value="${g}">${g}</option>`).join('');if(opts.includes(old))s.value=old;else s.value=opts[0]}
+function setupReportBranch(){const s=$('reportBranch');if(!s)return;const old=s.value;let opts=mode==='admin'?['TÜMÜ',...Object.keys(BRANCHES)]:[currentBranch];s.innerHTML=opts.map(g=>`<option value="${g}">${g}</option>`).join('');if(opts.includes(old))s.value=old;else s.value=opts[0]}
 function reportPeople(branch){return branch==='TÜMÜ'?data.people.filter(p=>p.type==='Öğrenci'):data.people.filter(p=>p.group===branch&&p.type==='Öğrenci')}
 function reportBooks(branch){return branch==='TÜMÜ'?data.books:data.books.filter(b=>b.branch===branch)}
 function calcPerson(pid){const all=data.loans.filter(l=>l.personId===pid),returned=all.filter(l=>l.returnedAt),active=all.filter(l=>!l.returnedAt),onTime=returned.filter(l=>new Date(l.returnedAt)<=new Date(l.dueAt)),late=returned.filter(l=>new Date(l.returnedAt)>new Date(l.dueAt)),overdue=active.filter(l=>new Date(l.dueAt)<new Date(today()));return {all,returned,active,onTime,late,overdue}}
@@ -882,7 +884,7 @@ function renderAdvancedReports(){
   return {person,issued:issued.length,returned:returned.length,active:active.length,overdue:overdue.length};
  }).filter(x=>x.issued||x.returned).sort((a,b)=>b.returned-a.returned||b.issued-a.issued||a.person.name.localeCompare(b.person.name,'tr'));
  const ranked=rows.filter(x=>x.returned>0).slice(0,5);
- const branches=mode==='admin'?(branch==='TÜMÜ'?['3/A','3/B','3/C']:[branch]):[currentBranch];
+ const branches=mode==='admin'?(branch==='TÜMÜ'?Object.keys(BRANCHES):[branch]):[currentBranch];
  const branchRows=branches.map(g=>{
   const groupPeople=reportPeople(g).filter(p=>p.isActive!==false);
   const groupBooks=reportBooks(g);
