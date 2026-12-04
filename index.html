@@ -191,15 +191,18 @@ async function syncLoanToSupabase(l){const studentId=Number(l.personId),bookId=N
 async function syncReturnToSupabase(l){const {error}=await sbClient.from('loans').update({return_date:l.returnedAt,status:'returned'}).eq('id',Number(l.id));if(error)throw error}
 function enterTeacher(){alert('Öğretmen girişi için size tanımlanan e-posta ve şifreyle giriş yapın.');}
 function enterAdmin(){alert('Yönetici girişi için yönetici hesabıyla giriş yapın.');}
-function setupTeacherAdminPanel(){
+async function setupTeacherAdminPanel(){
  const panel=$('teacherAdminPanel');if(!panel)return;
  panel.classList.toggle('hidden',mode!=='admin');
- const classes=dbClasses.filter(x=>x.is_active!==false);
+ const {data:teacherProfiles,error:teacherError}=await sbClient.from('profiles').select('class_id').eq('role','teacher');
+ const occupied=new Set((teacherError?[]:(teacherProfiles||[])).map(x=>Number(x.class_id)).filter(Boolean));
+ const classes=dbClasses.filter(x=>x.is_active!==false&&!occupied.has(Number(x.id)));
  const sel=$('inviteTeacherClass');
  if(sel){
   const old=sel.value;
   sel.innerHTML=classes.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'Öğretmen atanmadı')+'</option>').join('');
   if(classes.some(x=>String(x.id)===old))sel.value=old;
+  if(!classes.length)sel.innerHTML='<option value="">Önce yeni bir sınıf oluşturun veya boş bir sınıf seçin</option>';
  }
  renderClassManagementList();
 }
