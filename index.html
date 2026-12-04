@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<div id="authScreen" style="position:fixed;inset:0;background:#f4f7fa;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:100%;max-width:420px;background:#fff;border:1px solid #e1e7ec;border-radius:18px;padding:22px;box-shadow:0 8px 30px #00000012"><h2 style="margin-top:0">📚 SınıfKitap</h2><div class="notice">Giriş yapın. Yetkinize göre yalnızca izin verilen sınıf ve kayıtları görebilirsiniz.</div><label>E-posta veya kullanıcı adı</label><input id="authEmail" type="text" autocomplete="username" placeholder="E-posta adresiniz veya kullanıcı adınız"><label>Şifre</label><div style="display:flex;gap:6px;align-items:stretch"><input id="authPassword" type="password" autocomplete="current-password" placeholder="Şifreniz" style="flex:1;min-width:0"><button type="button" class="light" onclick="togglePassword()" id="togglePasswordBtn" style="white-space:nowrap">GÖSTER</button></div><button class="primary full" onclick="signIn()">GİRİŞ YAP</button><button type="button" class="light full" onclick="sendPasswordReset()">ŞİFREMİ UNUTTUM</button><div id="recoveryPanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid #e1e7ec"><b>Yeni şifre belirleyin</b><label>Yeni şifre</label><input id="newAuthPassword" type="password" autocomplete="new-password" placeholder="En az 8 karakter"><label>Yeni şifreyi tekrar yazın</label><input id="confirmAuthPassword" type="password" autocomplete="new-password" placeholder="Şifrenizi tekrar girin"><button type="button" class="primary full" onclick="saveNewPassword()">ŞİFREMİ GÜNCELLE</button></div><div id="activationPanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid #e1e7ec"><b>Hesabınızı etkinleştirin</b><div class="small">Kullanıcı adınızı ve giriş şifrenizi belirleyin. Kullanıcı adı tüm sistemde size özel olacaktır.</div><label>Kullanıcı adı</label><input id="activationUsername" autocomplete="username" placeholder="Örn. ahmetboruza"><label>Yeni şifre</label><input id="activationPassword" type="password" autocomplete="new-password" placeholder="En az 8 karakter"><label>Yeni şifreyi tekrar yazın</label><input id="activationPasswordConfirm" type="password" autocomplete="new-password" placeholder="Şifrenizi tekrar girin"><button type="button" class="primary full" onclick="completeTeacherActivation()">HESABI ETKİNLEŞTİR</button></div><div id="authStatus" class="small" style="margin-top:10px"></div></div></div>
+<div id="authScreen" style="position:fixed;inset:0;background:#f4f7fa;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px"><div style="width:100%;max-width:420px;background:#fff;border:1px solid #e1e7ec;border-radius:18px;padding:22px;box-shadow:0 8px 30px #00000012"><h2 style="margin-top:0">📚 SınıfKitap</h2><div class="notice">Giriş yapın. Yetkinize göre yalnızca izin verilen sınıf ve kayıtları görebilirsiniz.</div><label>E-posta veya kullanıcı adı</label><input id="authEmail" type="text" autocomplete="username" placeholder="E-posta adresiniz veya kullanıcı adınız"><label>Şifre</label><div style="display:flex;gap:6px;align-items:stretch"><input id="authPassword" type="password" autocomplete="current-password" placeholder="Şifreniz" style="flex:1;min-width:0"><button type="button" class="light" onclick="togglePassword()" id="togglePasswordBtn" style="white-space:nowrap">GÖSTER</button></div><button class="primary full" onclick="signIn()">GİRİŞ YAP</button><button type="button" class="light full" onclick="sendPasswordReset()">ŞİFREMİ UNUTTUM</button><div id="recoveryPanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid #e1e7ec"><b>Yeni şifre belirleyin</b><label>Yeni şifre</label><input id="newAuthPassword" type="password" autocomplete="new-password" placeholder="En az 8 karakter"><label>Yeni şifreyi tekrar yazın</label><input id="confirmAuthPassword" type="password" autocomplete="new-password" placeholder="Şifrenizi tekrar girin"><button type="button" class="primary full" onclick="saveNewPassword()">ŞİFREMİ GÜNCELLE</button></div><div id="firstPasswordChangePanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid #e1e7ec"><b>İlk giriş güvenliği</b><div class="small">Yönetici tarafından verilen geçici şifreyi kendi şifrenizle değiştirin.</div><label>Yeni şifre</label><input id="firstNewPassword" type="password" autocomplete="new-password"><label>Yeni şifreyi tekrar yazın</label><input id="firstNewPasswordConfirm" type="password" autocomplete="new-password"><button type="button" class="primary full" onclick="finishFirstPasswordChange()">ŞİFREMİ DEĞİŞTİR VE DEVAM ET</button></div><div id="activationPanel" class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid #e1e7ec"><b>Hesabınızı etkinleştirin</b><div class="small">Kullanıcı adınızı ve giriş şifrenizi belirleyin. Kullanıcı adı tüm sistemde size özel olacaktır.</div><label>Kullanıcı adı</label><input id="activationUsername" autocomplete="username" placeholder="Örn. ahmetboruza"><label>Yeni şifre</label><input id="activationPassword" type="password" autocomplete="new-password" placeholder="En az 8 karakter"><label>Yeni şifreyi tekrar yazın</label><input id="activationPasswordConfirm" type="password" autocomplete="new-password" placeholder="Şifrenizi tekrar girin"><button type="button" class="primary full" onclick="completeTeacherActivation()">HESABI ETKİNLEŞTİR</button></div><div id="authStatus" class="small" style="margin-top:10px"></div></div></div>
 <header><h1>📚 Atlas Koleji – 3. Sınıflar Kitaplık</h1><div class="subtitle" id="headerSub">Şube seçiniz</div></header>
 <main>
 <section id="start" class="view active">
@@ -36,13 +36,15 @@
  </div>
  <hr>
  <h3>👩‍🏫 Öğretmen hesabı oluştur</h3>
- <div class="notice">Öğretmen bilgilerini yönetici girer. Davet e-postası gönderilir; öğretmen bağlantıdan kendi şifresini belirleyerek hesabını etkinleştirir.</div>
+ <div class="notice">E-posta adresi gerekmez. Kullanıcı adını yönetici belirler. Şifreyi sistem otomatik üretebilir veya yönetici kendisi belirleyebilir. Öğretmen ilk girişinde şifresini değiştirmek zorundadır.</div>
  <label>Öğretmenin adı soyadı</label><input id="inviteTeacherName" placeholder="Örn. Ayşe Yılmaz">
- <label>Görev yapacağı sınıf / şube</label><select id="inviteTeacherClass"></select>
+ <label>Sınıf düzeyi ve şube</label><select id="inviteTeacherClass"></select>
  <label>Kullanıcı adı</label><input id="inviteTeacherUsername" placeholder="Örn. ayseyilmaz" autocomplete="off">
- <label>Kurumsal e-posta</label><input id="inviteTeacherEmail" type="email" placeholder="ornek@okul.com" autocomplete="email">
- <button class="primary full" onclick="inviteTeacherAccount()">ÖĞRETMEN HESABI OLUŞTUR VE DAVET GÖNDER</button>
+ <label>Şifre belirleme yöntemi</label><select id="teacherPasswordMode" onchange="toggleTeacherPasswordMode()"><option value="auto">Sistem otomatik oluştursun</option><option value="manual">Şifreyi ben belirleyeceğim</option></select>
+ <div id="teacherManualPasswordWrap" class="hidden"><label>Geçici şifre (en az 12 karakter)</label><input id="teacherManualPassword" type="password" autocomplete="new-password" placeholder="Geçici şifreyi girin"></div>
+ <button class="primary full" onclick="createTeacherAccount()">ÖĞRETMEN HESABI OLUŞTUR</button>
  <div id="inviteTeacherStatus" class="notice" style="margin-top:8px"></div>
+ <hr><h3>👥 Kayıtlı öğretmen hesapları</h3><div class="small">Şifre unutulduğunda yönetici yeni bir geçici şifre oluşturabilir. Eski şifre görüntülenemez.</div><div id="teacherAccountList" style="margin-top:8px"></div>
 </div><div class="grid"><div class="card"><div id="bookCount" class="stat">0</div><div class="small">Bu şubenin kitabı</div></div><div class="card"><div id="loanCount" class="stat">0</div><div class="small">Ödünçte</div></div><div class="card"><div id="availableCount" class="stat">0</div><div class="small">Müsait</div></div><div class="card"><div id="overdueCount" class="stat">0</div><div class="small">Geciken</div></div></div>
  <button class="primary full" onclick="openScanner()">📷 ISBN / BARKOD OKUT</button>
  <div class="card" style="margin-top:10px"><b>📌 Anlık üzerinde bulunan kitaplar</b><div id="activeLoans"></div></div><div class="card" style="margin-top:10px"><b>⏰ Günlük gecikme listesi</b><div class="small">İade tarihi geçen ve henüz teslim alınmayan kitaplar.</div><div id="dailyOverdueList"></div></div>
@@ -147,6 +149,13 @@ async function signIn(){const login=$('authEmail').value.trim(),password=$('auth
 async function applyProfile(user){
  const {data:p,error}=await sbClient.from('profiles').select('*').eq('id',user.id).single();
  if(error||!p){$('authStatus').textContent='Kullanıcı profili bulunamadı. Yönetici hesabınızı kontrol etmeli.';await sbClient.auth.signOut();return}
+ if(user.app_metadata?.must_change_password){
+  $('firstPasswordChangePanel').classList.remove('hidden');$('activationPanel').classList.add('hidden');$('recoveryPanel').classList.add('hidden');
+  $('authEmail').disabled=true;$('authPassword').disabled=true;
+  $('authStatus').textContent='İlk giriş için geçici şifrenizi değiştirmeniz gerekiyor.';
+  return;
+ }
+ $('firstPasswordChangePanel').classList.add('hidden');
  if(!p.username){
   pendingAuthUser=user;$('authEmail').disabled=true;$('authPassword').disabled=true;
   $('activationPanel').classList.remove('hidden');$('recoveryPanel').classList.add('hidden');
@@ -205,6 +214,7 @@ async function setupTeacherAdminPanel(){
   if(!classes.length)sel.innerHTML='<option value="">Önce yeni bir sınıf oluşturun veya boş bir sınıf seçin</option>';
  }
  renderClassManagementList();
+ await renderTeacherAccountList();
 }
 function renderClassManagementList(){
  const box=$('classManagementList');if(!box)return;
@@ -233,19 +243,55 @@ async function setClassActive(classId,isActive){
  await loadFromSupabase();setupTeacherAdminPanel();setupHomeBranchSwitch();
  if(!isActive&&currentBranch===cls.name){currentBranch='TÜMÜ';sessionStorage.setItem('atlasBranch',currentBranch);renderAll();}
 }
-async function inviteTeacherAccount(){
+function toggleTeacherPasswordMode(){
+ const manual=$('teacherPasswordMode').value==='manual';
+ $('teacherManualPasswordWrap').classList.toggle('hidden',!manual);
+}
+async function createTeacherAccount(){
  if(mode!=='admin'){ $('inviteTeacherStatus').textContent='Bu işlem yalnızca yöneticiye açıktır.';return; }
- const full_name=$('inviteTeacherName').value.trim(),email=$('inviteTeacherEmail').value.trim(),username=$('inviteTeacherUsername').value.trim().toLowerCase(),class_id=Number($('inviteTeacherClass').value);
- if(!full_name||!email||!username||!class_id){$('inviteTeacherStatus').textContent='Öğretmen adı, sınıf, kullanıcı adı ve e-posta bilgilerini tamamlayın.';return;}
+ const full_name=$('inviteTeacherName').value.trim(),username=$('inviteTeacherUsername').value.trim().toLowerCase(),class_id=Number($('inviteTeacherClass').value);
+ const password_mode=$('teacherPasswordMode').value,temporary_password=password_mode==='manual' ? $('teacherManualPassword').value : '';
+ if(!full_name||!username||!class_id){$('inviteTeacherStatus').textContent='Öğretmen adı, sınıf ve kullanıcı adı bilgilerini tamamlayın.';return;}
  if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)){$('inviteTeacherStatus').textContent='Kullanıcı adı 3-24 karakter olmalı; İngilizce harf, rakam, nokta, tire ve alt çizgi kullanılabilir.';return;}
+ if(password_mode==='manual'&&temporary_password.length<12){$('inviteTeacherStatus').textContent='Belirlediğiniz geçici şifre en az 12 karakter olmalıdır.';return;}
  const className=dbClasses.find(x=>Number(x.id)===class_id)?.name||'seçilen sınıf';
- if(!confirm(full_name+' öğretmen hesabı '+className+' sınıfına '+username+' kullanıcı adıyla oluşturulsun ve '+email+' adresine davet gönderilsin mi?'))return;
+ if(!confirm(full_name+' öğretmen hesabı '+className+' sınıfına '+username+' kullanıcı adıyla oluşturulsun mu?'))return;
  $('inviteTeacherStatus').textContent='Öğretmen hesabı hazırlanıyor...';
- const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'invite_teacher',full_name,email,username,class_id}});
+ const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'create_teacher',full_name,username,class_id,temporary_password}});
  if(error||!data?.ok){$('inviteTeacherStatus').textContent='Hesap oluşturulamadı: '+(data?.error||error?.message||'Bilinmeyen hata');return;}
- $('inviteTeacherStatus').textContent=data.message||'Davet gönderildi.';
- $('inviteTeacherName').value='';$('inviteTeacherEmail').value='';$('inviteTeacherUsername').value='';
+ $('inviteTeacherStatus').innerHTML='<b>Öğretmen hesabı oluşturuldu.</b><br>Kullanıcı adı: <b>'+esc(data.username)+'</b><br>Geçici şifre: <code>'+esc(data.temporary_password)+'</code><br><span class="small">Bu şifreyi şimdi güvenli biçimde öğretmene iletin. İlk girişte değiştirmesi istenecek. Şifre daha sonra görüntülenemez.</span><br><button class="light" type="button" onclick="copyTeacherTempPassword()">ŞİFREYİ KOPYALA</button>';
+ window.lastTeacherTempPassword=data.temporary_password;
+ $('inviteTeacherName').value='';$('inviteTeacherUsername').value='';$('teacherManualPassword').value='';
  await loadFromSupabase();setupTeacherAdminPanel();setupHomeBranchSwitch();
+}
+function copyTeacherTempPassword(){if(window.lastTeacherTempPassword)navigator.clipboard?.writeText(window.lastTeacherTempPassword);}
+async function renderTeacherAccountList(){
+ const box=$('teacherAccountList');if(!box)return;
+ const {data:profiles,error}=await sbClient.from('profiles').select('id,full_name,username,class_id').eq('role','teacher').order('full_name');
+ if(error){box.textContent='Öğretmen hesapları yüklenemedi.';return;}
+ box.innerHTML=(profiles||[]).length?(profiles||[]).map(p=>{
+  const cls=dbClasses.find(c=>Number(c.id)===Number(p.class_id));
+  return '<div class="item"><div><div class="title">'+esc(p.full_name||'Öğretmen')+'</div><div class="meta">'+esc(cls?.name||'Sınıf atanmamış')+' · '+esc(p.username||'Kullanıcı adı yok')+'</div></div><button class="light" onclick="resetTeacherPassword(\''+String(p.id).replace(/[^a-f0-9-]/gi,'')+'\')">ŞİFRE SIFIRLA</button></div>';
+ }).join(''):'<div class="small">Henüz öğretmen hesabı yok.</div>';
+}
+async function resetTeacherPassword(profileId){
+ if(mode!=='admin')return;
+ if(!confirm('Bu öğretmenin mevcut şifresi geçersiz kılınacak ve yeni bir geçici şifre üretilecek. Devam edilsin mi?'))return;
+ const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'reset_teacher_password',profile_id:profileId}});
+ if(error||!data?.ok){alert('Şifre sıfırlanamadı: '+(data?.error||error?.message||'Bilinmeyen hata'));return;}
+ window.lastTeacherTempPassword=data.temporary_password;
+ alert('Yeni geçici şifre: '+data.temporary_password+'\n\nBu şifreyi şimdi öğretmene iletin. İlk girişte değiştirmesi istenecek. Şifre daha sonra görüntülenemez.');
+}
+async function finishFirstPasswordChange(){
+ const p=$('firstNewPassword').value,confirmPassword=$('firstNewPasswordConfirm').value;
+ if(p.length<12){$('authStatus').textContent='Yeni şifre en az 12 karakter olmalı.';return;}
+ if(p!==confirmPassword){$('authStatus').textContent='Şifreler eşleşmiyor.';return;}
+ const {error}=await sbClient.auth.updateUser({password:p});
+ if(error){$('authStatus').textContent='Şifre güncellenemedi: '+error.message;return;}
+ const {data,error:fnError}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'complete_password_change'}});
+ if(fnError||!data?.ok){$('authStatus').textContent='Şifre değişti ancak ilk giriş işareti kaldırılamadı. Yöneticiyle görüşün.';return;}
+ $('firstPasswordChangePanel').classList.add('hidden');$('authStatus').textContent='Şifreniz güncellendi. Sisteme giriş yapılıyor...';
+ const {data:userData}=await sbClient.auth.getUser();if(userData?.user)await applyProfile(userData.user);
 }
 async function completeTeacherActivation(){
  const username=$('activationUsername').value.trim().toLowerCase();
