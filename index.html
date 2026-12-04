@@ -68,8 +68,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
-const SUPABASE_URL="https://lmdjsfsgoevwtpiavmmn.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Gh-0iOMJVVZR9RSYnX3flA_v6bCXAwh";
+const SUPABASE_URL="https://hoqxferuyqnbzijxvojb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_A2f_5z2_Q7SK7qrPVV3bjA_WrSlO4J0";
 const sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
 let BRANCHES={"3/A":{teacher:"NURDAN ALTINOK"},"3/B":{teacher:"AHMET BORUZA"},"3/C":{teacher:"HÜMEYRA SÖZEN"}};
@@ -762,9 +762,9 @@ async function lookupBookByIsbn(value){
  isbnCandidates=[];
  $('assignStatus').textContent='ISBN doğrulandı. Kaşif ve destek kataloglar sorgulanıyor...';
  try{
-   const response=await fetch('https://lmdjsfsgoevwtpiavmmn.supabase.co/functions/v1/kasif-isbn-lookup',{
+   const response=await fetch('https://hoqxferuyqnbzijxvojb.supabase.co/functions/v1/kasif-isbn-lookup',{
      method:'POST',
-     headers:{'Content-Type':'application/json','apikey':'sb_publishable_Gh-0iOMJVVZR9RSYnX3flA_v6bCXAwh'},
+     headers:{'Content-Type':'application/json','apikey':'sb_publishable_A2f_5z2_Q7SK7qrPVV3bjA_WrSlO4J0'},
      body:JSON.stringify({isbn})
    });
    let result={};
