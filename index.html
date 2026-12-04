@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Atlas Kitaplık – 3. Sınıflar</title>
+<title>SınıfKitap – Dijital Sınıf Kütüphanesi</title>
 <style>.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}.formgrid>div{min-width:0}@media(max-width:700px){.formgrid{grid-template-columns:1fr}}
 
 :root{--navy:#17324d;--bg:#f4f7fa;--card:#fff;--muted:#697784;--line:#dfe5ea;--ok:#2d7a46;--danger:#b53a3a;--warn:#9a6a11;--blue:#2c6fa3}
@@ -22,7 +22,28 @@
 </section>
 <section id="home" class="view">
  <div class="card"><div class="toolbar"><div><b id="modeLabel">Öğretmen</b><div class="small" id="branchLabel"></div></div><div id="homeBranchSwitch" class="hidden" style="min-width:180px"><label style="margin-top:0">Sınıf / Şube değiştir</label><select id="homeBranchSelect" onchange="changeHomeBranch(this.value)"></select></div><button class="light" id="modeSwitchBtn" onclick="switchMode()">ÖĞRETMEN MODUNA GEÇ</button><button class="light" onclick="signOut()">HESAPTAN ÇIK</button></div><div id="homeBranchHint" class="small" style="margin-top:6px"></div></div>
- <div id="teacherAdminPanel" class="card hidden"><h3 style="margin-top:0">👩‍🏫 Öğretmen Hesabı Oluştur</h3><div class="notice">Öğretmenin kurumsal e-posta adresine davet gönderilir. Öğretmen bağlantıdan hesabını etkinleştirip kendi kullanıcı adını ve şifresini belirler.</div><div class="notice" style="margin-top:8px"><b>Mevcut öğretmen hesabı</b><br>Nurdan Altınok · 3/A. Yeni hesap açılmaz; var olan hesaba kullanıcı adı ve geçici şifre tanımlanır.</div><button type="button" class="primary full" onclick="setNurdanTeacherCredentials()">NURDAN HOCA İÇİN KULLANICI ADI VE ŞİFRE OLUŞTUR</button><div id="testTeacherStatus" class="notice" style="margin-top:8px;white-space:pre-wrap">Kullanıcı adı: nurdanaltinok</div><label>Öğretmenin adı soyadı</label><input id="inviteTeacherName" placeholder="Adı soyadı"><label>Kurumsal e-posta</label><input id="inviteTeacherEmail" type="email" placeholder="ornek@okul.com"><label>Atanacak sınıf</label><select id="inviteTeacherClass"></select><button class="primary full" onclick="inviteTeacherAccount()">DAVET GÖNDER</button><div id="inviteTeacherStatus" class="small" style="margin-top:8px"></div></div><div class="grid"><div class="card"><div id="bookCount" class="stat">0</div><div class="small">Bu şubenin kitabı</div></div><div class="card"><div id="loanCount" class="stat">0</div><div class="small">Ödünçte</div></div><div class="card"><div id="availableCount" class="stat">0</div><div class="small">Müsait</div></div><div class="card"><div id="overdueCount" class="stat">0</div><div class="small">Geciken</div></div></div>
+ <div id="teacherAdminPanel" class="card hidden">
+ <h3 style="margin-top:0">🏫 Sınıf ve Öğretmen Yönetimi</h3>
+ <div class="card" style="background:#f7f9fb">
+  <h4 style="margin:0 0 8px">Yeni sınıf / şube oluştur</h4>
+  <div class="formgrid">
+   <div><label>Sınıf düzeyi</label><select id="newClassGrade"><option value="1">1. Sınıf</option><option value="2">2. Sınıf</option><option value="3" selected>3. Sınıf</option><option value="4">4. Sınıf</option></select></div>
+   <div><label>Şube</label><select id="newClassSection"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>İ</option><option>J</option><option>K</option><option>L</option><option>M</option><option>N</option><option>O</option><option>P</option><option>R</option><option>S</option><option>T</option><option>U</option><option>V</option><option>Y</option><option>Z</option></select></div>
+  </div>
+  <button type="button" class="primary full" onclick="createClass()">SINIF / ŞUBE OLUŞTUR</button>
+  <div id="classCreateStatus" class="small" style="margin-top:8px"></div>
+  <div id="classManagementList" style="margin-top:10px"></div>
+ </div>
+ <hr>
+ <h3>👩‍🏫 Öğretmen hesabı oluştur</h3>
+ <div class="notice">Öğretmen bilgilerini yönetici girer. Davet e-postası gönderilir; öğretmen bağlantıdan kendi şifresini belirleyerek hesabını etkinleştirir.</div>
+ <label>Öğretmenin adı soyadı</label><input id="inviteTeacherName" placeholder="Örn. Ayşe Yılmaz">
+ <label>Görev yapacağı sınıf / şube</label><select id="inviteTeacherClass"></select>
+ <label>Kullanıcı adı</label><input id="inviteTeacherUsername" placeholder="Örn. ayseyilmaz" autocomplete="off">
+ <label>Kurumsal e-posta</label><input id="inviteTeacherEmail" type="email" placeholder="ornek@okul.com" autocomplete="email">
+ <button class="primary full" onclick="inviteTeacherAccount()">ÖĞRETMEN HESABI OLUŞTUR VE DAVET GÖNDER</button>
+ <div id="inviteTeacherStatus" class="notice" style="margin-top:8px"></div>
+</div><div class="grid"><div class="card"><div id="bookCount" class="stat">0</div><div class="small">Bu şubenin kitabı</div></div><div class="card"><div id="loanCount" class="stat">0</div><div class="small">Ödünçte</div></div><div class="card"><div id="availableCount" class="stat">0</div><div class="small">Müsait</div></div><div class="card"><div id="overdueCount" class="stat">0</div><div class="small">Geciken</div></div></div>
  <button class="primary full" onclick="openScanner()">📷 ISBN / BARKOD OKUT</button>
  <div class="card" style="margin-top:10px"><b>📌 Anlık üzerinde bulunan kitaplar</b><div id="activeLoans"></div></div><div class="card" style="margin-top:10px"><b>⏰ Günlük gecikme listesi</b><div class="small">İade tarihi geçen ve henüz teslim alınmayan kitaplar.</div><div id="dailyOverdueList"></div></div>
 </section>
@@ -49,7 +70,12 @@ const SUPABASE_URL="https://lmdjsfsgoevwtpiavmmn.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_Gh-0iOMJVVZR9RSYnX3flA_v6bCXAwh";
 const sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 
-const BRANCHES={"3/A":{teacher:"NURDAN ALTINOK"},"3/B":{teacher:"AHMET BORUZA"},"3/C":{teacher:"HÜMEYRA SÖZEN"}};
+let BRANCHES={"3/A":{teacher:"NURDAN ALTINOK"},"3/B":{teacher:"AHMET BORUZA"},"3/C":{teacher:"HÜMEYRA SÖZEN"}};
+function syncBranchRegistry(classes){
+ const next={};
+ (classes||[]).forEach(c=>{next[c.name]={teacher:c.teacher_name||"Öğretmen atanmadı",isActive:c.is_active!==false,id:Number(c.id)}});
+ if(Object.keys(next).length)BRANCHES=next;
+}
 const PEOPLE={
 "3/A":[[245,"AHSEN ARSLANTÜRK"],[252,"MUSTAFA MUSAB KÖSE"],[265,"DURU ELÇİK"],[266,"ÖMER KAHYA"],[276,"KEMAL SİLAY"],[294,"AHSEN MİNA BULGURCU"],[300,"AYŞE BİLGE GÖRKEMLİ"],[305,"EBRAR ORUN"],[308,"ERTUĞRUL KÖPRÜ"],[321,"METEHAN NECİP YILDIZ"],[324,"MUAZ ALP PARLAK"],[336,"MUSTAFA ZENĞER"],[339,"NİSA SEVGİN"],[352,"SİBEL SERRA AYDIN"],[353,"SÜMEYYE KARATOPRAK"],[355,"TUĞRUL SELİM KÜÇÜK"],[356,"UTKU KILINÇ"],[374,"ZEYNEP MERCAN ÖCAL"],[386,"ALİ NUH AKYOL"],[390,"ÖMER BERK ORAL"],[560,"ELİF SENA DAĞ"]],
 "3/B":[[226,"MUHAMMED MUSTAFA TECİK"],[228,"ÖMER CİNGİL"],[248,"MEHMET ABDÜLHAMİD KARS"],[282,"ÖMER PARLAK"],[288,"ABDURRAHMAN ÖZBAY"],[295,"AHSEN VERA GÜNEY"],[297,"ASEL MEVA KARAKEÇİLİ"],[299,"ASYA ZEYNEP AKDENİZ"],[301,"BURAK GÜLDÜOĞLU"],[307,"ELİF DEMİRCİOĞLU"],[317,"MEHMET SARAÇOĞLU"],[325,"MUHAMMED ALİ HAMZA TOPALOĞLU"],[331,"MUHAMMED TALHA KOÇ"],[332,"MUSTAFA ALİ GÖRÜMLÜ"],[333,"MUSTAFA DUMANLAR"],[335,"MUSTAFA KAHRAMAN"],[342,"ÖMER BERAT GÜLDÜOĞLU"],[345,"ÖMER BURAK DOĞAN"],[347,"ÖMER SALİH AYDIN"],[354,"TESLİME DOĞAN"],[358,"YUSUF AYDOĞAN"],[360,"YUSUF CANLEBLEBİCİ"],[767,"ELİF YELKENOĞLU"]],
@@ -116,9 +142,49 @@ async function saveNewPassword(){
  history.replaceState(null,'',location.pathname);
 }
 async function signIn(){const login=$('authEmail').value.trim(),password=$('authPassword').value;if(!login||!password){$('authStatus').textContent='E-posta/kullanıcı adı ve şifre gerekli.';return} $('authStatus').textContent='Giriş yapılıyor...';if(login.includes('@')){const {error}=await sbClient.auth.signInWithPassword({email:login,password});if(error){$('authStatus').textContent='Giriş başarısız: '+error.message;return}}else{const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'username_login',username:login,password}});if(error||!data?.ok||!data?.session){$('authStatus').textContent=data?.error||'Kullanıcı adı veya şifre hatalı.';return}const {error:sessionError}=await sbClient.auth.setSession(data.session);if(sessionError){$('authStatus').textContent='Oturum açılamadı: '+sessionError.message;return}}$('authStatus').textContent='Giriş başarılı. Hesap bilgileri yükleniyor...'}
-async function applyProfile(user){const {data:p,error}=await sbClient.from('profiles').select('*').eq('id',user.id).single();if(error||!p){$('authStatus').textContent='Kullanıcı profili bulunamadı. Yönetici hesabınızı kontrol etmeli.';await sbClient.auth.signOut();return}if(!p.username){pendingAuthUser=user;$('authEmail').disabled=true;$('authPassword').disabled=true;$('activationPanel').classList.remove('hidden');$('recoveryPanel').classList.add('hidden');$('authStatus').textContent='Hesabınızı kullanmadan önce kullanıcı adınızı ve yeni şifrenizi belirleyin.';return}pendingAuthUser=null;$('activationPanel').classList.add('hidden');$('authEmail').disabled=false;$('authPassword').disabled=false;assignedBranch=null;allowedModes=[];if(p.role==='admin'){allowedModes.push('admin');if(p.class_id){const {data:c,error:cError}=await sbClient.from('classes').select('name').eq('id',p.class_id).single();if(cError||!c||!BRANCHES[c.name]){$('authStatus').textContent='Yönetici hesabının öğretmen şube tanımı hatalı. profiles.class_id bilgisini kontrol edin.';await sbClient.auth.signOut();return}assignedBranch=c.name;allowedModes.push('teacher')}}else{let assigned=null;if(p.class_id){const {data:c,error:cError}=await sbClient.from('classes').select('name').eq('id',p.class_id).single();if(cError||!c||!BRANCHES[c.name]){$('authStatus').textContent='Öğretmen hesabının şube tanımı hatalı. Yönetici profildeki şube bilgisini kontrol etmeli.';await sbClient.auth.signOut();return}assigned=c.name}else{assigned=Object.keys(BRANCHES).find(x=>String(BRANCHES[x].teacher).toLocaleLowerCase('tr-TR')===String(p.full_name).toLocaleLowerCase('tr-TR'))}if(!assigned){$('authStatus').textContent='Öğretmen hesabına şube atanmamış. Yönetici profiles.class_id bilgisini tanımlamalı.';await sbClient.auth.signOut();return}assignedBranch=assigned;allowedModes.push('teacher')}const savedMode=sessionStorage.getItem('atlasMode');mode=allowedModes.includes(savedMode)?savedMode:(allowedModes.includes('admin')?'admin':'teacher');currentBranch=mode==='teacher'?assignedBranch:'TÜMÜ';sessionStorage.setItem('atlasMode',mode);sessionStorage.setItem('atlasBranch',currentBranch);$('authScreen').style.display='none';try{await loadFromSupabase();startApp()}catch(e){$('authScreen').style.display='flex';$('authStatus').textContent='Veriler yüklenemedi: '+(e.message||e);await sbClient.auth.signOut()}}
+async function applyProfile(user){
+ const {data:p,error}=await sbClient.from('profiles').select('*').eq('id',user.id).single();
+ if(error||!p){$('authStatus').textContent='Kullanıcı profili bulunamadı. Yönetici hesabınızı kontrol etmeli.';await sbClient.auth.signOut();return}
+ if(!p.username){
+  pendingAuthUser=user;$('authEmail').disabled=true;$('authPassword').disabled=true;
+  $('activationPanel').classList.remove('hidden');$('recoveryPanel').classList.add('hidden');
+  $('activationUsername').value=p.pending_username||'';
+  $('activationUsername').readOnly=!!p.pending_username;
+  $('authStatus').textContent=p.pending_username?'Yönetici tarafından belirlenen kullanıcı adınızı doğrulayın ve yeni şifrenizi oluşturun.':'Hesabınızı kullanmadan önce kullanıcı adınızı ve yeni şifrenizi belirleyin.';
+  return;
+ }
+ pendingAuthUser=null;$('activationPanel').classList.add('hidden');$('authEmail').disabled=false;$('authPassword').disabled=false;
+ assignedBranch=null;allowedModes=[];
+ if(p.role==='admin'){
+  allowedModes.push('admin');
+  if(p.class_id){
+   const {data:c,error:cError}=await sbClient.from('classes').select('name,is_active').eq('id',p.class_id).single();
+   if(cError||!c){$('authStatus').textContent='Yönetici hesabının sınıf tanımı bulunamadı. profiles.class_id bilgisini kontrol edin.';await sbClient.auth.signOut();return}
+   assignedBranch=c.name;if(c.is_active!==false)allowedModes.push('teacher');
+  }
+ }else{
+  let assigned=null;
+  if(p.class_id){
+   const {data:c,error:cError}=await sbClient.from('classes').select('name,is_active').eq('id',p.class_id).single();
+   if(cError||!c||c.is_active===false){$('authStatus').textContent='Öğretmen hesabının sınıfı bulunamadı veya pasif durumda. Yönetici sınıfı etkinleştirmeli.';await sbClient.auth.signOut();return}
+   assigned=c.name;
+  }else{
+   const {data:allClasses}=await sbClient.from('classes').select('name,teacher_name,is_active');
+   assigned=(allClasses||[]).find(x=>x.is_active!==false&&String(x.teacher_name||'').toLocaleLowerCase('tr-TR')===String(p.full_name).toLocaleLowerCase('tr-TR'))?.name||null;
+  }
+  if(!assigned){$('authStatus').textContent='Öğretmen hesabına aktif bir sınıf atanmamış. Yönetici sınıf atamasını kontrol etmeli.';await sbClient.auth.signOut();return}
+  assignedBranch=assigned;allowedModes.push('teacher');
+ }
+ const savedMode=sessionStorage.getItem('atlasMode');
+ mode=allowedModes.includes(savedMode)?savedMode:(allowedModes.includes('admin')?'admin':'teacher');
+ currentBranch=mode==='teacher'?assignedBranch:'TÜMÜ';
+ sessionStorage.setItem('atlasMode',mode);sessionStorage.setItem('atlasBranch',currentBranch);
+ $('authScreen').style.display='none';
+ try{await loadFromSupabase();startApp()}
+ catch(e){$('authScreen').style.display='flex';$('authStatus').textContent='Veriler yüklenemedi: '+(e.message||e);await sbClient.auth.signOut()}
+}
 async function signOut(){await sbClient.auth.signOut();location.reload()}
-async function loadFromSupabase(){const [cl,st,bk,cb,ln]=await Promise.all([sbClient.from('classes').select('*'),sbClient.from('students').select('*'),sbClient.from('books').select('*'),sbClient.from('class_books').select('*'),sbClient.from('loans').select('*')]);const err=[cl,st,bk,cb,ln].find(x=>x.error);if(err)throw err.error;const classes=cl.data,students=st.data,books=bk.data,classBooks=cb.data,loans=ln.data;dbClasses=classes;const clsMap=Object.fromEntries(classes.map(c=>[c.id,c]));data.people=students.map(x=>({id:String(x.id),number:String(x.student_number??''),name:x.name,type:'Öğrenci',group:clsMap[x.class_id]?.name||'',isActive:x.is_active!==false}));data.books=classBooks.map(x=>{const b=books.find(y=>y.id===x.book_id),c=clsMap[x.class_id];return {id:String(x.id),bookId:String(x.book_id),classBookId:String(x.id),no:b?.id??x.id,title:b?.title||'',author:b?.author||'',publisher:b?.publisher||'',barcode:x.barcode||'',isbn:b?.isbn||'',branch:c?.name||'',cover:b?.cover_path?sbClient.storage.from('book-covers').getPublicUrl(b.cover_path).data.publicUrl:(b?.cover_url||'')}});data.loans=loans.map(l=>({id:String(l.id),bookId:String(l.class_book_id),personId:String(l.student_id),borrowedAt:l.loan_date,dueAt:l.due_date,returnedAt:l.return_date}));renderAll()}
+async function loadFromSupabase(){const [cl,st,bk,cb,ln]=await Promise.all([sbClient.from('classes').select('*'),sbClient.from('students').select('*'),sbClient.from('books').select('*'),sbClient.from('class_books').select('*'),sbClient.from('loans').select('*')]);const err=[cl,st,bk,cb,ln].find(x=>x.error);if(err)throw err.error;const classes=cl.data,students=st.data,books=bk.data,classBooks=cb.data,loans=ln.data;dbClasses=classes;syncBranchRegistry(classes);if(mode==="admin"&&currentBranch!=="TÜMÜ"&&!BRANCHES[currentBranch])currentBranch="TÜMÜ";const clsMap=Object.fromEntries(classes.map(c=>[c.id,c]));data.people=students.map(x=>({id:String(x.id),number:String(x.student_number??''),name:x.name,type:'Öğrenci',group:clsMap[x.class_id]?.name||'',isActive:x.is_active!==false}));data.books=classBooks.map(x=>{const b=books.find(y=>y.id===x.book_id),c=clsMap[x.class_id];return {id:String(x.id),bookId:String(x.book_id),classBookId:String(x.id),no:b?.id??x.id,title:b?.title||'',author:b?.author||'',publisher:b?.publisher||'',barcode:x.barcode||'',isbn:b?.isbn||'',branch:c?.name||'',cover:b?.cover_path?sbClient.storage.from('book-covers').getPublicUrl(b.cover_path).data.publicUrl:(b?.cover_url||'')}});data.loans=loans.map(l=>({id:String(l.id),bookId:String(l.class_book_id),personId:String(l.student_id),borrowedAt:l.loan_date,dueAt:l.due_date,returnedAt:l.return_date}));renderAll()}
 async function syncLoanToSupabase(l){const studentId=Number(l.personId),bookId=Number(l.bookId);if(!Number.isSafeInteger(studentId)||studentId<=0)throw new Error('Öğrenci kimliği geçersiz; ödünç kaydı durduruldu.');if(!Number.isSafeInteger(bookId)||bookId<=0)throw new Error('Kitap kimliği geçersiz; ödünç kaydı durduruldu.');const {data:student,error:studentError}=await sbClient.from('students').select('id,name,student_number,class_id').eq('id',studentId).single();if(studentError)throw studentError;if(!student||String(student.id)!==String(studentId))throw new Error('Seçilen öğrenci doğrulanamadı; kayıt yapılmadı.');if(String(student.name)!==String(l.personName)||String(student.student_number??'')!==String(l.personNumber??''))throw new Error('Öğrenci seçimi ile veritabanı kaydı eşleşmiyor; kayıt yapılmadı.');const {data:inserted,error}=await sbClient.from('loans').insert({class_book_id:bookId,student_id:studentId,loan_date:l.borrowedAt,due_date:l.dueAt,status:'borrowed'}).select('id,student_id,class_book_id').single();if(error)throw error;if(String(inserted.student_id)!==String(studentId))throw new Error('Kayıt sonrası öğrenci kimliği doğrulanamadı. Lütfen ödünç listesini kontrol edin.');return inserted}
 async function syncReturnToSupabase(l){const {error}=await sbClient.from('loans').update({return_date:l.returnedAt,status:'returned'}).eq('id',Number(l.id));if(error)throw error}
 function enterTeacher(){alert('Öğretmen girişi için size tanımlanan e-posta ve şifreyle giriş yapın.');}
@@ -126,44 +192,55 @@ function enterAdmin(){alert('Yönetici girişi için yönetici hesabıyla giriş
 function setupTeacherAdminPanel(){
  const panel=$('teacherAdminPanel');if(!panel)return;
  panel.classList.toggle('hidden',mode!=='admin');
- const sel=$('inviteTeacherClass');if(!sel)return;
- const classes=dbClasses.filter(x=>['3/A','3/B','3/C','TEST 3/D'].includes(x.name));
- sel.innerHTML=classes.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'')+'</option>').join('');
+ const classes=dbClasses.filter(x=>x.is_active!==false);
+ const sel=$('inviteTeacherClass');
+ if(sel){
+  const old=sel.value;
+  sel.innerHTML=classes.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'Öğretmen atanmadı')+'</option>').join('');
+  if(classes.some(x=>String(x.id)===old))sel.value=old;
+ }
+ renderClassManagementList();
 }
-async function setNurdanTeacherCredentials(){
- if(mode!=='admin'){ $('testTeacherStatus').textContent='Bu işlem yalnızca yöneticiye açıktır.';return; }
- if(!confirm('Nurdan Altınok’un mevcut 3/A hesabına nurdanaltinok kullanıcı adı ve yeni bir geçici şifre tanımlansın mı?'))return;
- $('testTeacherStatus').textContent='Hesap güncelleniyor...';
- const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%';
- const bytes=new Uint8Array(22);crypto.getRandomValues(bytes);
- const temporaryPassword=Array.from(bytes,b=>alphabet[b%alphabet.length]).join('');
- const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{
-  action:'set_teacher_credentials',
-  profile_id:'b4fe5e16-e4dd-403d-a90d-3ef493cb53d1',
-  username:'nurdanaltinok',
-  temporary_password:temporaryPassword
- }});
- if(error||!data?.ok){$('testTeacherStatus').textContent='Hesap bilgileri tanımlanamadı: '+(data?.error||error?.message||'Bilinmeyen hata');return;}
- $('testTeacherStatus').textContent='HESAP BİLGİLERİ OLUŞTURULDU\nÖğretmen: '+data.full_name+'\nSınıf: '+data.class_name+'\nKullanıcı adı: '+data.username+'\nGeçici şifre: '+temporaryPassword+'\n\nBu bilgileri güvenli şekilde iletin. Şifre yalnızca bu işlem sonucunda gösterilir.';
+function renderClassManagementList(){
+ const box=$('classManagementList');if(!box)return;
+ const classes=[...dbClasses].sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+ box.innerHTML='<b>Kayıtlı sınıf ve şubeler</b>'+ (classes.length?classes.map(c=>{
+  const active=c.is_active!==false;
+  return '<div class="item"><div><div class="title">'+esc(c.name)+'</div><div class="meta">'+esc(c.teacher_name||'Henüz öğretmen atanmamış')+' · '+(active?'Aktif':'Pasif')+'</div></div><button class="'+(active?'light':'success')+'" onclick="setClassActive('+Number(c.id)+','+(!active)+')">'+(active?'PASİFLEŞTİR':'ETKİNLEŞTİR')+'</button></div>';
+ }).join(''):'<div class="small">Henüz sınıf oluşturulmamış.</div>');
 }
-async function createNurdanTestAccount(){
- if(mode!=='admin'){ $('testTeacherStatus').textContent='Bu işlem yalnızca yöneticiye açıktır.';return; }
- if(!confirm('Nurdan Altınok için @atlas-test.invalid uzantılı, e-posta göndermeyen 3/A test hesabı oluşturulsun mu?'))return;
- $('testTeacherStatus').textContent='Test hesabı oluşturuluyor...';
- const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'create_test_teacher'}});
- if(error||!data?.ok){$('testTeacherStatus').textContent='Hesap oluşturulamadı: '+(data?.error||error?.message||'Bilinmeyen hata');return;}
- $('testTeacherStatus').innerHTML='Test hesabı oluşturuldu.<br>E-posta: '+data.email+'<br>Geçici şifre: <b>'+data.temporary_password+'</b><br>Kullanıcı adı etkinleştirme sırasında: '+data.username_to_set+'<br>Bu şifreyi güvenli bir yere kaydedin; sayfa yenilenince tekrar gösterilmeyecek.';
+async function createClass(){
+ if(mode!=='admin'){ $('classCreateStatus').textContent='Bu işlem yalnızca yöneticiye açıktır.';return; }
+ const name=$('newClassGrade').value+'/'+$('newClassSection').value;
+ $('classCreateStatus').textContent=name+' oluşturuluyor...';
+ const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'create_class',name}});
+ if(error||!data?.ok){$('classCreateStatus').textContent='Sınıf oluşturulamadı: '+(data?.error||error?.message||'Bilinmeyen hata');return;}
+ $('classCreateStatus').textContent=data.message||'Sınıf oluşturuldu.';
+ await loadFromSupabase();setupTeacherAdminPanel();setupHomeBranchSwitch();
+}
+async function setClassActive(classId,isActive){
+ if(mode!=='admin')return;
+ const cls=dbClasses.find(x=>Number(x.id)===Number(classId));if(!cls)return;
+ const verb=isActive?'etkinleştirilsin':'pasifleştirilsin';
+ if(!confirm(cls.name+' '+verb+' mi? Pasifleştirme geçmiş öğrenci ve kitap kayıtlarını silmez; bu sınıfa öğretmen girişi ve yeni atamalar durur.'))return;
+ const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'set_class_active',class_id:Number(classId),is_active:!!isActive}});
+ if(error||!data?.ok){alert('Sınıf durumu değiştirilemedi: '+(data?.error||error?.message||'Bilinmeyen hata'));return;}
+ await loadFromSupabase();setupTeacherAdminPanel();setupHomeBranchSwitch();
+ if(!isActive&&currentBranch===cls.name){currentBranch='TÜMÜ';sessionStorage.setItem('atlasBranch',currentBranch);renderAll();}
 }
 async function inviteTeacherAccount(){
  if(mode!=='admin'){ $('inviteTeacherStatus').textContent='Bu işlem yalnızca yöneticiye açıktır.';return; }
- const full_name=$('inviteTeacherName').value.trim(),email=$('inviteTeacherEmail').value.trim(),class_id=Number($('inviteTeacherClass').value);
- if(!full_name||!email||!class_id){$('inviteTeacherStatus').textContent='Ad, e-posta ve sınıf bilgilerini tamamlayın.';return;}
- if(!confirm(full_name+' için '+email+' adresine öğretmen daveti gönderilsin mi?'))return;
- $('inviteTeacherStatus').textContent='Davet hazırlanıyor...';
- const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'invite_teacher',full_name,email,class_id}});
- if(error||!data?.ok){$('inviteTeacherStatus').textContent='Davet gönderilemedi: '+(data?.error||error?.message||'Bilinmeyen hata');return;}
+ const full_name=$('inviteTeacherName').value.trim(),email=$('inviteTeacherEmail').value.trim(),username=$('inviteTeacherUsername').value.trim().toLowerCase(),class_id=Number($('inviteTeacherClass').value);
+ if(!full_name||!email||!username||!class_id){$('inviteTeacherStatus').textContent='Öğretmen adı, sınıf, kullanıcı adı ve e-posta bilgilerini tamamlayın.';return;}
+ if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)){$('inviteTeacherStatus').textContent='Kullanıcı adı 3-24 karakter olmalı; İngilizce harf, rakam, nokta, tire ve alt çizgi kullanılabilir.';return;}
+ const className=dbClasses.find(x=>Number(x.id)===class_id)?.name||'seçilen sınıf';
+ if(!confirm(full_name+' öğretmen hesabı '+className+' sınıfına '+username+' kullanıcı adıyla oluşturulsun ve '+email+' adresine davet gönderilsin mi?'))return;
+ $('inviteTeacherStatus').textContent='Öğretmen hesabı hazırlanıyor...';
+ const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'invite_teacher',full_name,email,username,class_id}});
+ if(error||!data?.ok){$('inviteTeacherStatus').textContent='Hesap oluşturulamadı: '+(data?.error||error?.message||'Bilinmeyen hata');return;}
  $('inviteTeacherStatus').textContent=data.message||'Davet gönderildi.';
- $('inviteTeacherName').value='';$('inviteTeacherEmail').value='';
+ $('inviteTeacherName').value='';$('inviteTeacherEmail').value='';$('inviteTeacherUsername').value='';
+ await loadFromSupabase();setupTeacherAdminPanel();setupHomeBranchSwitch();
 }
 async function completeTeacherActivation(){
  const username=$('activationUsername').value.trim().toLowerCase();
@@ -184,7 +261,7 @@ async function completeTeacherActivation(){
 function startApp(){$("start").classList.remove('active');$("nav").style.display='flex';updateHeader();setupHomeBranchSwitch();setupTeacherAdminPanel();showView('home');renderAll();showOverdueStartupNotice()}
 function changeMode(){signOut()}
 function switchMode(){if(allowedModes.length<2)return;if(mode==="admin"){mode="teacher";currentBranch=assignedBranch}else{mode="admin";currentBranch="TÜMÜ"}sessionStorage.setItem("atlasMode",mode);sessionStorage.setItem("atlasBranch",currentBranch);setupHomeBranchSwitch();updateHeader();renderAll();}
-function updateHeader(){$("headerSub").textContent=mode==="admin"?"Yönetici · "+currentBranch:"Öğretmen · "+currentBranch+" · "+BRANCHES[currentBranch].teacher;$('modeLabel').textContent=mode==="admin"?"🛠️ Yönetici":"👩‍🏫 Öğretmen";$('branchLabel').textContent=currentBranch+(currentBranch!=="TÜMÜ"?" · "+BRANCHES[currentBranch].teacher:"");const sw=$("modeSwitchBtn");if(sw){sw.classList.toggle("hidden",allowedModes.length<2);sw.textContent=mode==="admin"?"👩‍🏫 3/B ÖĞRETMEN MODUNA GEÇ":"🛠️ YÖNETİCİ MODUNA GEÇ"}}
+function updateHeader(){const branchTeacher=BRANCHES[currentBranch]?.teacher||"Öğretmen atanmadı";$("headerSub").textContent=mode==="admin"?"Yönetici · "+currentBranch:"Öğretmen · "+currentBranch+" · "+branchTeacher;$('modeLabel').textContent=mode==="admin"?"🛠️ Yönetici":"👩‍🏫 Öğretmen";$('branchLabel').textContent=currentBranch+(currentBranch!=="TÜMÜ"?" · "+branchTeacher:"");const sw=$("modeSwitchBtn");if(sw){sw.classList.toggle("hidden",allowedModes.length<2);sw.textContent=mode==="admin"?"👩‍🏫 ÖĞRETMEN MODUNA GEÇ":"🛠️ YÖNETİCİ MODUNA GEÇ"}}
 function renderAll(){if(!$('home'))return;updateHeader();const bs=visibleBooks(),loans=data.loans.filter(l=>{const b=bookById(l.bookId);return b&&bs.includes(b)}),active=loans.filter(l=>!l.returnedAt);$('bookCount').textContent=bs.length;$('loanCount').textContent=active.length;$('availableCount').textContent=bs.length-active.length;$('overdueCount').textContent=active.filter(l=>statusForLoan(l)==='overdue').length;renderActiveLoans();renderDailyOverdueList();renderPeople();renderBooks();renderLoans();renderBarcodeAdmin();if($('reports').classList.contains('active'))renderReports()}
 function getVisibleOverdueLoans(){return data.loans.filter(l=>{const b=bookById(l.bookId);return b&&visibleBooks().includes(b)&&!l.returnedAt&&statusForLoan(l)==='overdue'}).sort((a,b)=>a.dueAt.localeCompare(b.dueAt))}
 function renderDailyOverdueList(){const box=$('dailyOverdueList');if(!box)return;const overdue=getVisibleOverdueLoans();box.innerHTML=overdue.length?overdue.map(l=>{const b=bookById(l.bookId),p=personById(l.personId),days=Math.max(1,Math.floor((new Date(today()+'T00:00:00')-new Date(l.dueAt+'T00:00:00'))/86400000));return '<div class="item"><div><div class="title">'+esc(b?.title||'Kitap')+'</div><div class="meta">'+esc(p?.name||'Öğrenci')+' · '+esc(b?.branch||'')+' · Son teslim: '+esc(l.dueAt)+'</div><div class="overdue">'+days+' gündür gecikmiş</div></div><button class="success" onclick="returnBook(\''+l.id+'\')">GERİ AL</button></div>'}).join(''):'<div class="okbox" style="margin-top:8px">Gecikmiş kitap yok. Harika! 🎉</div>'}
@@ -355,7 +432,7 @@ async function editStudent(id){
  const numberInput=prompt('Öğrenci numarası:',String(p.number??''));if(numberInput===null)return;
  const numberText=numberInput.trim();
  if(!/^\d+$/.test(numberText)||!Number.isSafeInteger(Number(numberText))||Number(numberText)<1||Number(numberText)>2147483647){alert('Öğrenci numarası 1–2147483647 aralığında tam sayı olmalıdır.');return}
- const classes=dbClasses.filter(c=>BRANCHES[c.name]);
+ const classes=dbClasses.filter(c=>c.is_active!==false&&BRANCHES[c.name]);
  if(!classes.length){alert('Aktif şubeler yüklenemedi.');return}
  const currentIndex=classes.findIndex(c=>c.name===p.group);
  const choices=classes.map((c,i)=>(i+1)+'. '+c.name+(c.teacher_name?' – '+c.teacher_name:'')).join('\n');
