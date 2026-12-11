@@ -268,11 +268,31 @@ function copyTeacherTempPassword(){if(window.lastTeacherTempPassword)navigator.c
 async function renderTeacherAccountList(){
  const box=$('teacherAccountList');if(!box)return;
  const {data:profiles,error}=await sbClient.from('profiles').select('id,full_name,username,class_id').eq('role','teacher').order('full_name');
- if(error){box.textContent='Öğretmen hesapları yüklenemedi.';return;}
+ if(error){box.textContent='Öğretmen hesapları yüklenemedi: '+esc(error.message);return;}
+ const activeClasses=dbClasses.filter(c=>c.is_active!==false).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
+ const occupied=new Set((profiles||[]).filter(p=>p.class_id).map(p=>Number(p.class_id)));
  box.innerHTML=(profiles||[]).length?(profiles||[]).map(p=>{
   const cls=dbClasses.find(c=>Number(c.id)===Number(p.class_id));
-  return '<div class="item"><div><div class="title">'+esc(p.full_name||'Öğretmen')+'</div><div class="meta">'+esc(cls?.name||'Sınıf atanmamış')+' · '+esc(p.username||'Kullanıcı adı yok')+'</div></div><button class="light" onclick="resetTeacherPassword(\''+String(p.id).replace(/[^a-f0-9-]/gi,'')+'\')">ŞİFRE SIFIRLA</button></div>';
+  const choices=activeClasses.filter(c=>Number(c.id)===Number(p.class_id)||!occupied.has(Number(c.id)));
+  const options=choices.map(c=>'<option value="'+Number(c.id)+'" '+(Number(c.id)===Number(p.class_id)?'selected':'')+'>'+esc(c.name)+'</option>').join('');
+  return '<div class="item" style="display:block"><div><div class="title">'+esc(p.full_name||'Öğretmen')+'</div><div class="meta">Kullanıcı adı: '+esc(p.username||'Kullanıcı adı yok')+' · Mevcut sınıf: '+esc(cls?.name||'Atama yok')+'</div></div><div class="formgrid" style="margin-top:7px"><div><label>Yeni sınıf / şube ataması</label><select id="teacherClass_'+String(p.id).replace(/[^a-f0-9-]/gi,'')+'">'+options+'</select></div><div style="display:flex;align-items:end"><button class="light full" onclick="assignTeacherClass(\''+String(p.id).replace(/[^a-f0-9-]/gi,'')+'\')">SINIF ATAMASINI GÜNCELLE</button></div></div><div class="actions" style="margin-top:6px"><button class="light" onclick="resetTeacherPassword(\''+String(p.id).replace(/[^a-f0-9-]/gi,'')+'\')">ŞİFRE SIFIRLA</button></div></div>';
  }).join(''):'<div class="small">Henüz öğretmen hesabı yok.</div>';
+}
+async function assignTeacherClass(profileId){
+ if(mode!=='admin')return;
+ const select=$('teacherClass_'+profileId),class_id=Number(select?.value);
+ if(!class_id){alert('Lütfen aktif bir sınıf seçin.');return;}
+ const profileRow=select.closest('.item');
+ const teacherName=profileRow?.querySelector('.title')?.textContent||'Öğretmen';
+ const className=dbClasses.find(c=>Number(c.id)===class_id)?.name||'seçilen sınıf';
+ if(!confirm(teacherName+' öğretmeninin sınıf ataması '+className+' olarak değiştirilsin mi? Eski sınıfın öğretmen ataması otomatik boşaltılacak; geçmiş kitap ve ödünç kayıtları korunacak.'))return;
+ select.disabled=true;
+ try{
+  const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'assign_teacher_class',profile_id:profileId,class_id}});
+  if(error||!data?.ok)throw new Error(data?.error||error?.message||'Bilinmeyen hata');
+  await loadFromSupabase();await setupTeacherAdminPanel();setupHomeBranchSwitch();
+  alert(data.message||'Sınıf ataması güncellendi.');
+ }catch(e){alert('Sınıf ataması güncellenemedi: '+(e.message||e));select.disabled=false;}
 }
 async function resetTeacherPassword(profileId){
  if(mode!=='admin')return;
