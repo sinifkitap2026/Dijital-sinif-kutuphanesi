@@ -139,15 +139,15 @@ async function restoreRecoverySession(){
   const accessToken=hashParams.get('access_token')||queryParams.get('access_token');
   const refreshToken=hashParams.get('refresh_token')||queryParams.get('refresh_token');
   const code=queryParams.get('code');
+  const existing=await sbClient.auth.getSession();
+  if(existing.error)throw existing.error;
+  if(existing.data?.session){passwordRecoveryDetected=true;showRecoveryForm();return;}
   let result=null;
   if(accessToken&&refreshToken){
    result=await sbClient.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
   }else if(code){
    result=await sbClient.auth.exchangeCodeForSession(code);
   }else{
-   const current=await sbClient.auth.getSession();
-   if(current.error)throw current.error;
-   if(current.data?.session){showRecoveryForm();return;}
    throw new Error('Bağlantıdaki doğrulama bilgisi bulunamadı veya bağlantının süresi dolmuş.');
   }
   if(result?.error)throw result.error;
