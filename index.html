@@ -126,6 +126,40 @@ async function sendPasswordReset(){
 }
 if(recoveryMode){$('authStatus').textContent='Şifre sıfırlama bağlantısı doğrulanıyor...';}
 let passwordRecoveryDetected=false;
+let recoveryBootstrapStarted=false;
+function recoveryError(message){
+ $('authStatus').textContent=message||'Şifre sıfırlama bağlantısı doğrulanamadı. Yeni bir bağlantı isteyin.';
+}
+async function restoreRecoverySession(){
+ if(!recoveryMode||recoveryBootstrapStarted)return;
+ recoveryBootstrapStarted=true;
+ try{
+  const hashParams=new URLSearchParams(location.hash.replace(/^#/,''));
+  const queryParams=new URLSearchParams(location.search);
+  const accessToken=hashParams.get('access_token')||queryParams.get('access_token');
+  const refreshToken=hashParams.get('refresh_token')||queryParams.get('refresh_token');
+  const code=queryParams.get('code');
+  let result=null;
+  if(accessToken&&refreshToken){
+   result=await sbClient.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+  }else if(code){
+   result=await sbClient.auth.exchangeCodeForSession(code);
+  }else{
+   const current=await sbClient.auth.getSession();
+   if(current.error)throw current.error;
+   if(current.data?.session){showRecoveryForm();return;}
+   throw new Error('Bağlantıdaki doğrulama bilgisi bulunamadı veya bağlantının süresi dolmuş.');
+  }
+  if(result?.error)throw result.error;
+  if(result?.data?.session){passwordRecoveryDetected=true;showRecoveryForm();return;}
+  const current=await sbClient.auth.getSession();
+  if(current.error)throw current.error;
+  if(current.data?.session){passwordRecoveryDetected=true;showRecoveryForm();return;}
+  throw new Error('Doğrulama tamamlandı ancak oturum açılamadı. Yeni bağlantı isteyin.');
+ }catch(error){
+  recoveryError('Şifre sıfırlama doğrulanamadı: '+(error?.message||'Bilinmeyen hata')+' Yeni bir bağlantı isteyin.');
+ }
+}
 sbClient.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'&&session){passwordRecoveryDetected=true;showRecoveryForm();return;}
  if((event==='INITIAL_SESSION'||event==='SIGNED_IN')&&session?.user){
@@ -133,6 +167,7 @@ sbClient.auth.onAuthStateChange((event,session)=>{
   queueMicrotask(()=>{if(!profileLoadInProgress){profileLoadInProgress=true;applyProfile(session.user).finally(()=>{profileLoadInProgress=false})}});
  }
 });
+if(recoveryMode)queueMicrotask(restoreRecoverySession);
 async function saveNewPassword(){
  const p=$('newAuthPassword').value,confirm=$('confirmAuthPassword').value;
  if(p.length<8){$('authStatus').textContent='Şifre en az 8 karakter olmalı.';return}
