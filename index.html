@@ -163,10 +163,7 @@ async function restoreRecoverySession(){
 }
 sbClient.auth.onAuthStateChange((event,session)=>{
  if(event==='PASSWORD_RECOVERY'&&session){passwordRecoveryDetected=true;showRecoveryForm();return;}
- if((event==='INITIAL_SESSION'||event==='SIGNED_IN')&&session?.user){
-  if(recoveryMode||passwordRecoveryDetected){showRecoveryForm();return;}
-  queueMicrotask(()=>{if(!profileLoadInProgress){profileLoadInProgress=true;applyProfile(session.user).finally(()=>{profileLoadInProgress=false})}});
- }
+ if((event==='INITIAL_SESSION'||event==='SIGNED_IN')&&session?.user&&(recoveryMode||passwordRecoveryDetected)){showRecoveryForm();return;}
 });
 if(recoveryMode)queueMicrotask(restoreRecoverySession);
 async function saveNewPassword(){
@@ -181,7 +178,31 @@ async function saveNewPassword(){
  await sbClient.auth.signOut();
  history.replaceState(null,'',location.pathname);
 }
-async function signIn(){const login=$('authEmail').value.trim(),password=$('authPassword').value;if(!login||!password){$('authStatus').textContent='E-posta/kullanıcı adı ve şifre gerekli.';return} $('authStatus').textContent='Giriş yapılıyor...';if(login.includes('@')){const {error}=await sbClient.auth.signInWithPassword({email:login,password});if(error){$('authStatus').textContent='Giriş başarısız: '+error.message;return}}else{const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'username_login',username:login,password}});if(error||!data?.ok||!data?.session){$('authStatus').textContent=data?.error||'Kullanıcı adı veya şifre hatalı.';return}const {error:sessionError}=await sbClient.auth.setSession(data.session);if(sessionError){$('authStatus').textContent='Oturum açılamadı: '+sessionError.message;return}}$('authStatus').textContent='Giriş başarılı. Hesap bilgileri yükleniyor...'}
+async function signIn(){
+ const login=$('authEmail').value.trim(),password=$('authPassword').value;
+ if(!login||!password){$('authStatus').textContent='E-posta/kullanıcı adı ve şifre gerekli.';return}
+ $('authStatus').textContent='Giriş yapılıyor...';
+ let authUser=null;
+ if(login.includes('@')){
+  const {data,error}=await sbClient.auth.signInWithPassword({email:login,password});
+  if(error){$('authStatus').textContent='Giriş başarısız: '+error.message;return}
+  authUser=data?.user||null;
+ }else{
+  const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'username_login',username:login,password}});
+  if(error||!data?.ok||!data?.session){$('authStatus').textContent=data?.error||'Kullanıcı adı veya şifre hatalı.';return}
+  const {data:sessionData,error:sessionError}=await sbClient.auth.setSession(data.session);
+  if(sessionError){$('authStatus').textContent='Oturum açılamadı: '+sessionError.message;return}
+  authUser=sessionData?.user||sessionData?.session?.user||null;
+ }
+ if(!authUser){const {data,error}=await sbClient.auth.getUser();if(error){$('authStatus').textContent='Oturum doğrulanamadı: '+error.message;return}authUser=data?.user||null;}
+ if(!authUser){$('authStatus').textContent='Giriş yapıldı ancak kullanıcı bilgisi alınamadı. Yeniden deneyin.';return}
+ if(profileLoadInProgress)return;
+ profileLoadInProgress=true;
+ $('authStatus').textContent='Giriş başarılı. Hesap bilgileri yükleniyor...';
+ try{await applyProfile(authUser)}
+ catch(e){$('authScreen').style.display='flex';$('authStatus').textContent='Hesap bilgileri yüklenemedi: '+(e?.message||e);await sbClient.auth.signOut()}
+ finally{profileLoadInProgress=false}
+}
 async function applyProfile(user){
  const {data:p,error}=await sbClient.from('profiles').select('*').eq('id',user.id).single();
  if(error||!p){$('authStatus').textContent='Kullanıcı profili bulunamadı. Yönetici hesabınızı kontrol etmeli.';await sbClient.auth.signOut();return}
