@@ -357,8 +357,24 @@ async function resetTeacherPassword(profileId){
  const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'reset_teacher_password',profile_id:profileId}});
  if(error||!data?.ok){alert('Şifre sıfırlanamadı: '+(data?.error||error?.message||'Bilinmeyen hata'));return;}
  window.lastTeacherTempPassword=data.temporary_password;
- alert('Yeni geçici şifre: '+data.temporary_password+'\n\nBu şifreyi şimdi öğretmene iletin. İlk girişte değiştirmesi istenecek. Şifre daha sonra görüntülenemez.');
+ showTemporaryTeacherPassword(data.temporary_password);
 }
+function showTemporaryTeacherPassword(password){
+ const existing=document.getElementById('temporaryPasswordDialog');if(existing)existing.remove();
+ const overlay=document.createElement('div');overlay.id='temporaryPasswordDialog';
+ overlay.style.cssText='position:fixed;inset:0;z-index:10000;background:#0f172a99;display:flex;align-items:center;justify-content:center;padding:18px';
+ const safePassword=String(password).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ overlay.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="tempPasswordTitle" style="width:100%;max-width:440px;background:#fff;border-radius:16px;padding:22px;box-shadow:0 18px 60px #0004;color:#172033"><h2 id="tempPasswordTitle" style="margin:0 0 8px;font-size:20px">Yeni geçici şifre</h2><p style="margin:0 0 14px;line-height:1.5">Şifreyi şimdi kopyalayıp öğretmene iletin. Öğretmen ilk girişinde kendi şifresini belirleyecek. Bu pencere kapatıldıktan sonra şifre yeniden görüntülenemez.</p><input id="temporaryTeacherPasswordValue" readonly value="'+safePassword+'" style="width:100%;box-sizing:border-box;font-size:18px;font-weight:700;letter-spacing:1px;padding:13px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;color:#111827;margin-bottom:10px"><button type="button" class="primary full" onclick="copyTemporaryTeacherPassword()">ŞİFREYİ KOPYALA</button><div id="temporaryPasswordCopyStatus" class="small" role="status" style="min-height:22px;margin:7px 0"></div><button type="button" class="light full" onclick="closeTemporaryTeacherPassword()">KAPAT</button></div>';
+ document.body.appendChild(overlay);
+ const input=document.getElementById('temporaryTeacherPasswordValue');input.focus();input.select();
+}
+async function copyTemporaryTeacherPassword(){
+ const input=document.getElementById('temporaryTeacherPasswordValue'),status=document.getElementById('temporaryPasswordCopyStatus');if(!input||!status)return;
+ try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(input.value);}else{input.focus();input.select();if(!document.execCommand('copy'))throw new Error('Kopyalama engellendi.');}
+ status.textContent='Şifre panoya kopyalandı. Öğretmene iletebilirsiniz.';
+ }catch(e){input.focus();input.select();status.textContent='Otomatik kopyalama yapılamadı. Şifre seçili; Ctrl+C ile kopyalayabilirsiniz.';}
+}
+function closeTemporaryTeacherPassword(){const overlay=document.getElementById('temporaryPasswordDialog');if(overlay)overlay.remove();window.lastTeacherTempPassword=null;}
 async function finishFirstPasswordChange(){
  const p=$('firstNewPassword').value,confirmPassword=$('firstNewPasswordConfirm').value;
  if(p.length<12){$('authStatus').textContent='Yeni şifre en az 12 karakter olmalı.';return;}
