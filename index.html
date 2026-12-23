@@ -121,7 +121,8 @@ async function sendPasswordReset(){
  const email=$('authEmail').value.trim();
  if(!email||!email.includes('@')){$('authStatus').textContent='Şifre sıfırlama için kayıtlı e-posta adresinizi yazın.';return}
  $('authStatus').textContent='Şifre sıfırlama bağlantısı gönderiliyor...';
- const {error}=await sbClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+'?flow=recovery'});
+ const recoveryRedirect='https://sinifkitap-test.onrender.com/?flow=recovery';
+ const {error}=await sbClient.auth.resetPasswordForEmail(email,{redirectTo:recoveryRedirect});
  $('authStatus').textContent=error?'Bağlantı gönderilemedi: '+error.message:'Uygunsa bu e-posta adresine şifre sıfırlama bağlantısı gönderildi. E-posta kutunuzu ve gereksiz klasörünü kontrol edin.';
 }
 if(recoveryMode){$('authStatus').textContent='Şifre sıfırlama bağlantısı doğrulanıyor...';}
