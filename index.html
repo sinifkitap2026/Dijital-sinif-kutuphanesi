@@ -38,7 +38,7 @@
  <h3>👩‍🏫 Öğretmen hesabı oluştur</h3>
  <div class="notice">E-posta adresi gerekmez. Kullanıcı adını yönetici belirler. Şifreyi sistem otomatik üretebilir veya yönetici kendisi belirleyebilir. Öğretmen ilk girişinde şifresini değiştirmek zorundadır.</div>
  <label>Öğretmenin adı soyadı</label><input id="inviteTeacherName" placeholder="Örn. Ayşe Yılmaz">
- <label>Sınıf düzeyi ve şube</label><select id="inviteTeacherClass"></select>
+ <label>Sınıf düzeyi ve şube</label><select id="inviteTeacherClass" onchange="toggleTeacherClassMode()"></select><div id="teacherNewClassWrap" class="formgrid hidden" style="margin-top:8px"><div><label>Yeni sınıf düzeyi</label><select id="teacherNewClassGrade"><option value="1">1. Sınıf</option><option value="2">2. Sınıf</option><option value="3" selected>3. Sınıf</option><option value="4">4. Sınıf</option></select></div><div><label>Yeni şube</label><select id="teacherNewClassSection"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option><option>J</option><option>K</option><option>L</option><option>M</option><option>N</option><option>O</option><option>P</option><option>Q</option><option>R</option><option>S</option><option>T</option><option>U</option><option>V</option><option>W</option><option>X</option><option>Y</option><option>Z</option></select></div><div class="small" style="grid-column:1/-1">Öğretmen hesabı oluşturulurken bu sınıf otomatik oluşturulur. Aynı sınıf zaten varsa yeni kayıt açılmaz.</div></div>
  <label>Kullanıcı adı</label><input id="inviteTeacherUsername" placeholder="Örn. ayseyilmaz" autocomplete="off">
  <label>Şifre belirleme yöntemi</label><select id="teacherPasswordMode" onchange="toggleTeacherPasswordMode()"><option value="auto">Sistem otomatik oluştursun</option><option value="manual">Şifreyi ben belirleyeceğim</option></select>
  <div id="teacherManualPasswordWrap" class="hidden"><label>Geçici şifre (en az 12 karakter)</label><input id="teacherManualPassword" type="password" autocomplete="new-password" placeholder="Geçici şifreyi girin"></div>
@@ -266,9 +266,10 @@ async function setupTeacherAdminPanel(){
  const sel=$('inviteTeacherClass');
  if(sel){
   const old=sel.value;
-  sel.innerHTML=classes.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'Öğretmen atanmadı')+'</option>').join('');
+  sel.innerHTML=classes.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.name)+' · '+esc(x.teacher_name||'Öğretmen atanmadı')+'</option>').join('')+'<option value="__new__">＋ Yeni sınıf oluştur...</option>';
   if(classes.some(x=>String(x.id)===old))sel.value=old;
-  if(!classes.length)sel.innerHTML='<option value="">Önce yeni bir sınıf oluşturun veya boş bir sınıf seçin</option>';
+  else sel.value=classes.length?String(classes[0].id):'__new__';
+  toggleTeacherClassMode();
  }
  renderClassManagementList();
  await renderTeacherAccountList();
@@ -304,19 +305,41 @@ function toggleTeacherPasswordMode(){
  const manual=$('teacherPasswordMode').value==='manual';
  $('teacherManualPasswordWrap').classList.toggle('hidden',!manual);
 }
+function toggleTeacherClassMode(){const sel=$('inviteTeacherClass'),wrap=$('teacherNewClassWrap');if(wrap)wrap.classList.toggle('hidden',sel?.value!=='__new__');}
 async function createTeacherAccount(){
  if(mode!=='admin'){ $('inviteTeacherStatus').textContent='Bu işlem yalnızca yöneticiye açıktır.';return; }
- const full_name=$('inviteTeacherName').value.trim(),username=$('inviteTeacherUsername').value.trim().toLowerCase(),class_id=Number($('inviteTeacherClass').value);
+ const full_name=$('inviteTeacherName').value.trim(),username=$('inviteTeacherUsername').value.trim().toLowerCase();
+ const selectedClass=$('inviteTeacherClass').value;
  const password_mode=$('teacherPasswordMode').value,temporary_password=password_mode==='manual' ? $('teacherManualPassword').value : '';
- if(!full_name||!username||!class_id){$('inviteTeacherStatus').textContent='Öğretmen adı, sınıf ve kullanıcı adı bilgilerini tamamlayın.';return;}
+ if(!full_name||!username||!selectedClass){$('inviteTeacherStatus').textContent='Öğretmen adı, sınıf ve kullanıcı adı bilgilerini tamamlayın.';return;}
  if(!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username)){$('inviteTeacherStatus').textContent='Kullanıcı adı 3-24 karakter olmalı; İngilizce harf, rakam, nokta, tire ve alt çizgi kullanılabilir.';return;}
  if(password_mode==='manual'&&temporary_password.length<12){$('inviteTeacherStatus').textContent='Belirlediğiniz geçici şifre en az 12 karakter olmalıdır.';return;}
- const className=dbClasses.find(x=>Number(x.id)===class_id)?.name||'seçilen sınıf';
- if(!confirm(full_name+' öğretmen hesabı '+className+' sınıfına '+username+' kullanıcı adıyla oluşturulsun mu?'))return;
+ let classId=Number(selectedClass),className=dbClasses.find(x=>Number(x.id)===classId)?.name||'';
+ let needsCreate=false;
+ if(selectedClass==='__new__'){
+  className=$('teacherNewClassGrade').value+'/'+$('teacherNewClassSection').value;
+  const existing=dbClasses.find(x=>x.name===className&&x.is_active!==false);
+  if(existing){classId=Number(existing.id);className=existing.name;}
+  else{classId=0;needsCreate=true;}
+ }
+ if(!className){$('inviteTeacherStatus').textContent='Geçerli bir sınıf seçin.';return;}
+ if(!confirm(full_name+' öğretmen hesabı '+className+' sınıfına '+username+' kullanıcı adıyla oluşturulsun mu?'+(needsCreate?' Sınıf otomatik oluşturulacaktır.':'')))return;
+ $('inviteTeacherStatus').textContent=needsCreate?className+' sınıfı oluşturuluyor...':'Öğretmen hesabı hazırlanıyor...';
+ if(needsCreate){
+  const {data:classData,error:classError}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'create_class',name:className}});
+  if(classError||!classData?.ok){
+   if(classData?.error==='Bu sınıf ve şube zaten kayıtlı.'){
+    await loadFromSupabase();const found=dbClasses.find(x=>x.name===className&&x.is_active!==false);if(found)classId=Number(found.id);
+   }
+   if(!classId){$('inviteTeacherStatus').textContent='Sınıf oluşturulamadı: '+(classData?.error||classError?.message||'Bilinmeyen hata');return;}
+  }else classId=Number(classData.class.id);
+  if(!classId){$('inviteTeacherStatus').textContent='Sınıf oluşturuldu ancak sınıf numarası alınamadı. Yönetim listesini yenileyip tekrar deneyin.';return;}
+  await loadFromSupabase();
+ }
  $('inviteTeacherStatus').textContent='Öğretmen hesabı hazırlanıyor...';
- const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'create_teacher',full_name,username,class_id,temporary_password}});
- if(error||!data?.ok){$('inviteTeacherStatus').textContent='Hesap oluşturulamadı: '+(data?.error||error?.message||'Bilinmeyen hata');return;}
- $('inviteTeacherStatus').innerHTML='<b>Öğretmen hesabı oluşturuldu.</b><br>Kullanıcı adı: <b>'+esc(data.username)+'</b><br>Geçici şifre: <code>'+esc(data.temporary_password)+'</code><br><span class="small">Bu şifreyi şimdi güvenli biçimde öğretmene iletin. İlk girişte değiştirmesi istenecek. Şifre daha sonra görüntülenemez.</span><br><button class="light" type="button" onclick="copyTeacherTempPassword()">ŞİFREYİ KOPYALA</button>';
+ const {data,error}=await sbClient.functions.invoke('teacher-accounts',{body:{action:'create_teacher',full_name,username,class_id:classId,temporary_password}});
+ if(error||!data?.ok){$('inviteTeacherStatus').textContent='Öğretmen hesabı oluşturulamadı: '+(data?.error||error?.message||'Bilinmeyen hata')+(needsCreate?' Sınıf oluşturuldu ve boş olarak bırakıldı; öğretmeni daha sonra bu sınıfa atayabilirsiniz.':'');await loadFromSupabase();setupTeacherAdminPanel();return;}
+ $('inviteTeacherStatus').innerHTML='<b>Öğretmen hesabı oluşturuldu.</b><br>Sınıf: <b>'+esc(data.class_name)+'</b><br>Kullanıcı adı: <b>'+esc(data.username)+'</b><br>Geçici şifre: <code>'+esc(data.temporary_password)+'</code><br><span class="small">Bu şifreyi şimdi güvenli biçimde öğretmene iletin. İlk girişte değiştirmesi istenecek. Şifre daha sonra görüntülenemez.</span><br><button class="light" type="button" onclick="copyTeacherTempPassword()">ŞİFREYİ KOPYALA</button>';
  window.lastTeacherTempPassword=data.temporary_password;
  $('inviteTeacherName').value='';$('inviteTeacherUsername').value='';$('teacherManualPassword').value='';
  await loadFromSupabase();setupTeacherAdminPanel();setupHomeBranchSwitch();
